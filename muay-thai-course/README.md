@@ -4,7 +4,7 @@ The hosted companion to the book *Muay Thai Mastery Unleashed* by T. Lott. Open 
 
 ## What's inside
 
-- **index.html** — the course: 8 lessons, 11 labeled diagrams, the 6-step method for every movement, a 4-week home practice plan, one assessment checkpoint per lesson, and a full glossary.
+- **index.html** — the course: 8 lessons, 12 labeled diagrams, the 6-step method for every movement, a 4-week home practice plan, one assessment checkpoint per lesson, and a full glossary.
 - **academy.html** — the Learning Academy: 10 lessons, the Spring Sia playlist embedded, 12 combination drills, a 12-question quiz with explained answers, a 23-term glossary, and a round timer. The lessons, quiz, drills, glossary and timer work offline; the video playlist needs internet. Opens from the course page, with a link back.
 - **Three course videos** (play from this same folder):
   - `muay-thai-course-video.mp4` (7:54) — Course video 1: the course in 4 parts.
