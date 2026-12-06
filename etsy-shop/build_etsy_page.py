@@ -101,9 +101,22 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shop on Etsy — {TOTAL} Tees, Posters, Mugs &amp; More | ARTISY by T. Lott Creative</title>
-<meta name="description" content="Browse the full ARTISY Etsy shop — {TOTAL} original designs: tees, dresses, pajamas, sweatshirts, posters and mugs. Every order includes a free book + audiobook package.">
+<title>Shop on Etsy — {TOTAL} Tees, Posters, Mugs &amp; More | ARTISY</title>
+<meta name="description" content="Browse the full ARTISY Etsy shop — {TOTAL} original designs: tees, dresses, pajamas, sweatshirts, posters and mugs. Every order includes a free book + audiobook.">
 <link rel="canonical" href="https://shop.artistrystore.com/etsy-shop/">
+<meta property="og:title" content="Shop on Etsy — {TOTAL} Tees, Posters, Mugs &amp; More | ARTISY">
+<meta property="og:description" content="Browse the full ARTISY Etsy shop — {TOTAL} original designs: tees, dresses, pajamas, sweatshirts, posters and mugs. Every order includes a free book + audiobook.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shop.artistrystore.com/etsy-shop/">
+<meta property="og:image" content="https://shop.artistrystore.com/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shop on Etsy — {TOTAL} Tees, Posters, Mugs &amp; More | ARTISY">
+<meta name="twitter:description" content="Browse the full ARTISY Etsy shop — {TOTAL} original designs: tees, dresses, pajamas, sweatshirts, posters and mugs. Every order includes a free book + audiobook.">
+<meta name="twitter:image" content="https://shop.artistrystore.com/og-image.jpg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"Shop on Etsy — ARTISY by T. Lott Creative","description":"Browse the full ARTISY Etsy shop — {TOTAL} original designs: tees, dresses, pajamas, sweatshirts, posters and mugs. Every order includes a free book + audiobook.","url":"https://shop.artistrystore.com/etsy-shop/","isPartOf":{{"@type":"WebSite","name":"ARTISY Store","url":"https://shop.artistrystore.com/"}}}}</script>
 {PIXEL}
 {STYLE}
 <style>
@@ -122,7 +135,7 @@ html = f"""<!DOCTYPE html>
   <p style="text-align:center;color:var(--rose);font-weight:800;letter-spacing:0.12em;text-transform:uppercase;font-size:0.85rem;">ARTISY by T. Lott Creative &middot; on Etsy</p>
   <h1 style="text-align:center;">Shop the Full Etsy Store</h1>
   <p style="text-align:center;max-width:640px;margin:0.8rem auto 0;">{TOTAL} original designs — tees, dresses, pajamas, sweatshirts, posters and mugs, drawn with love and printed just for you when you order. <strong>Every order includes a free book + audiobook package</strong> — pick yours in the checkout dropdown on Etsy.</p>
-  <p style="text-align:center;color:#888;font-size:0.9rem;margin-top:0.5rem;">Prices as checked November 17, 2026 — the live price is always on Etsy. Checkout happens on Etsy.</p>
+  <p style="text-align:center;color:#888;font-size:0.9rem;margin-top:0.5rem;">Prices as checked December 6, 2026 — the live price is always on Etsy. Checkout happens on Etsy.</p>
   <div style="display:flex;justify-content:center;margin:1.8rem 0 1rem;"><input id="search" type="search" placeholder="Search {TOTAL} designs — try &quot;caregiver&quot;, &quot;birthday&quot;, &quot;phoenix&quot;&hellip;" aria-label="Search designs"></div>
   <div style="display:flex;flex-wrap:wrap;gap:0.6rem;justify-content:center;" id="filters">{buttons}</div>
   <p id="count" style="text-align:center;color:#888;margin-top:1rem;">Showing all {TOTAL} designs</p>
