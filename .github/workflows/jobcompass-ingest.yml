@@ -1,0 +1,57 @@
+# JobCompass nightly ingest — free, no server.
+# Runs on GitHub Actions (free for public repos) every night: fetches the four
+# saved searches (nurse, teacher, customer service, IT) from USAJOBS and
+# CareerOneStop/NLx, embeds them with BAAI/bge-small-en-v1.5, and commits the
+# result to jobcompass/jobs.json. The static page jobcompass/index.html
+# searches that JSON in the visitor's browser — no backend server to host.
+#
+# Repo secrets (Settings > Secrets and variables > Actions) — Ting's step,
+# never in chat or a file:
+#   USAJOBS_API_KEY, USAJOBS_EMAIL, COS_USER_ID, COS_TOKEN
+# With no secrets set, the run still succeeds and writes an empty jobs.json;
+# the page then shows "listings on their way".
+#
+# Scheduled runs pause after 60 days without any repo activity; this repo is
+# active and the bot's own commits count as activity, so it stays live.
+name: JobCompass nightly ingest
+
+on:
+  schedule:
+    - cron: '37 2 * * *'  # 02:37 UTC nightly (~21:37 EST)
+  workflow_dispatch:  # manual run, for testing after the secrets are set
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-small-v1
+      - name: Install dependencies (CPU torch first, so no CUDA wheel)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet -r jobcompass/requirements.txt
+      - name: Ingest saved searches and rebuild jobs.json
+        env:
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+          COS_USER_ID: ${{ secrets.COS_USER_ID }}
+          COS_TOKEN: ${{ secrets.COS_TOKEN }}
+        run: python jobcompass/ingest.py
+      - name: Commit updated listings
+        run: |
+          git config user.name "jobcompass-bot"
+          git config user.email "jobcompass-bot@users.noreply.github.com"
+          git add jobcompass/jobs.json
+          git diff --cached --quiet || git commit -m "JobCompass: refresh listings [skip ci]"
+          git push
