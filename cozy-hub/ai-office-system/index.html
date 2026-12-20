@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Office System v1 — Aria + Docs, Sheets, Slides, Mail | ARTISY</title>
+<meta name="description" content="AI Office System v1: Aria assistant with Docs, Sheets, Slides, Mail drafts, Files, Tasks and Calendar. Free, works on phone and desktop, installable, data stays on your device.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1f3a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#0b1f3a;--navy2:#122c52;--teal:#14b8a6;--gold:#f5c451;--bg:#eef3f8;--card:#fff;--ink:#16233a;--mut:#5b6b82;--line:#dbe4ef;--bad:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;padding:.65rem 1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+header .logo{width:38px;height:38px;border-radius:10px;background:var(--teal);display:grid;place-items:center;font-weight:900;color:var(--navy);font-size:20px}
+header h1{font-size:1.05rem;margin:0}header small{display:block;color:#c7d6ea;font-weight:400}
+header .sp{flex:1}.pill{background:#ffffff22;border:1px solid #ffffff44;color:#fff;border-radius:999px;padding:.35rem .7rem;font-size:.85rem}
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 66px)}
+nav{background:var(--navy);padding:.8rem .6rem;display:flex;flex-direction:column;gap:.35rem}
+nav button{background:transparent;border:0;color:#dbe7f7;text-align:left;padding:.65rem .7rem;border-radius:10px;font-size:.98rem}
+nav button.on,nav button:hover{background:#ffffff1f;color:#fff}
+main{padding:1rem;max-width:1180px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px #0b1f3a12}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+.app{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;text-align:left}
+.app b{font-size:1.05rem}.app span{display:block;color:var(--mut);font-size:.88rem;margin-top:.3rem}.ico{font-size:1.7rem}
+.btn{background:var(--teal);border:0;color:#fff;padding:.6rem 1rem;border-radius:10px;font-weight:700}
+.btn2{background:#fff;border:1px solid var(--line);padding:.55rem .9rem;border-radius:10px}
+.btnGold{background:var(--gold);border:0;padding:.6rem 1rem;border-radius:10px;font-weight:800;color:var(--navy)}
+input,textarea,select{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+label{font-weight:700;font-size:.9rem;display:block;margin:.6rem 0 .25rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.mut{color:var(--mut)}.small{font-size:.88rem}
+.list button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem;margin:.4rem 0}
+.split{display:grid;grid-template-columns:280px 1fr;gap:1rem;align-items:start}
+.chat{height:46vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:.8rem;background:#f8fbfd}
+.msg{max-width:85%;padding:.6rem .8rem;border-radius:14px;margin:.45rem 0;white-space:pre-wrap}
+.me{background:var(--navy);color:#fff;margin-left:auto}.aria{background:#e6f7f4;border:1px solid #bfe9e1}
+table.sheet{border-collapse:collapse;background:#fff}table.sheet td,table.sheet th{border:1px solid var(--line);padding:0;min-width:92px}
+table.sheet th{background:#eef3f8;padding:.35rem}table.sheet input{border:0;border-radius:0;padding:.45rem}
+.slide{background:linear-gradient(135deg,var(--navy),#175e63);color:#fff;border-radius:18px;padding:2rem;min-height:300px}
+.slide h2{font-size:2rem;margin:.2rem 0}.slide p{font-size:1.15rem;white-space:pre-wrap}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}.cal div{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:74px;padding:.4rem;font-size:.85rem}
+.cal .today{outline:3px solid var(--gold)}
+footer{padding:1rem;color:var(--mut);font-size:.88rem;text-align:center}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;position:sticky;top:66px;z-index:15}nav button{white-space:nowrap}.split{grid-template-columns:1fr}main{padding:.7rem}}
+@media print{header,nav,footer,.noprint{display:none}main{max-width:none}}
+</style></head><body>
+<header><div class="logo">A</div><div><h1>AI Office System <small>v1 cloud · phone + desktop · Aria inside</small></h1></div><div class="sp"></div>
+<span class="pill" id="clock"></span><span class="pill" id="net"></span>
+<button class="btnGold" id="installBtn" hidden>Install app</button></header>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<footer>AI Office System v1 by ARTISY / T. Lott Creative · Free · Your work saves on this device — use Files → Backup to move it. Mail opens your own mail app; nothing is sent by this page. Aria local mode answers on-device; cloud brain only if you add your own free key in Settings.</footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const KEY="aios-v1";
+let S=load();
+function seed(){return {name:"Ting",theme:"light",voice:true,groq:"",
+ docs:[{id:uid(),title:"Welcome to AI Office System",body:"This is your office, Ting.\n\nDocs, Sheets, Slides, Mail drafts, Files, Tasks and Calendar live here, with Aria beside you.\n\nTry: ask Aria “open sheets”, “new task call Amy”, or “summarize my welcome doc”.\n\nEverything saves on this device. Use Files → Download backup to keep a copy you own.",updated:Date.now()}],
+ sheets:[{id:uid(),title:"Monthly Budget",cells:{A1:"Item",B1:"Amount",A2:"Income",B2:"1000",A3:"Rent",B3:"400",A4:"Food",B4:"200",A5:"Left",B5:"=B2-B3-B4"},updated:Date.now()}],
+ decks:[{id:uid(),title:"My First Deck",slides:[{t:"AI Office System",b:"Aria + office apps\nPhone and desktop\nFree and yours"},{t:"What it does",b:"Docs · Sheets · Slides · Mail\nTasks · Calendar · Files\nAsk Aria in plain words"}],updated:Date.now()}],
+ mails:[{id:uid(),to:"",subject:"Hello",body:"Hi,\n\n",updated:Date.now()}],
+ tasks:[{id:uid(),text:"Try Aria: say “open docs”",done:false,due:""}],
+ events:[{id:uid(),title:"AI Office System v1 day",date:new Date().toISOString().slice(0,10)}],
+ chat:[{who:"aria",text:"Hello, I’m Aria. Ask me to open an app, make a task, write a note, or do math. Try “help”."}]}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.docs)return x}catch(e){}return seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const APPS=[["home","🏠","Home","Your day at a glance"],["aria","🎙️","Aria","Talk or type"],["docs","📄","Docs","Write documents"],["sheets","📊","Sheets","Numbers + formulas"],["slides","🖥️","Slides","Presentations"],["mail","✉️","Mail","Drafts, send via your app"],["files","🗂️","Files","Everything + backup"],["tasks","✅","Tasks","To-do + calendar"],["command","🧭","Command Center","ARTISY tools"],["settings","⚙️","Settings","Install, voice, key"]];
+let view="home",sel={doc:0,sheet:0,deck:0,mail:0,slide:0};
+function nav(){ $("#nav").innerHTML=APPS.map(a=>`<button class="${view===a[0]?"on":""}" onclick="go('${a[0]}')">${a[1]} ${a[2]}</button>`).join("")}
+function go(v){view=v;nav();render();window.scrollTo(0,0)}
+function counts(){return {docs:S.docs.length,sheets:S.sheets.length,decks:S.decks.length,mails:S.mails.length,tasks:S.tasks.filter(t=>!t.done).length}}
+function render(){const m=$("#main");({home:vHome,aria:vAria,docs:vDocs,sheets:vSheets,slides:vSlides,mail:vMail,files:vFiles,tasks:vTasks,command:vCommand,settings:vSettings}[view]||vHome)(m)}
+function vHome(m){const c=counts();m.innerHTML=`
+<div class="card"><h2 style="margin:.2rem 0">Good day, ${esc(S.name)} 👋</h2>
+<p class="mut">AI Office System v1 is running. One office on phone and desktop — Aria, Docs, Sheets, Slides, Mail, Files, Tasks, Calendar. Free, no account, no lockout. Your work stays on this device until you export a backup.</p>
+<div class="row"><button class="btn" onclick="go('aria')">🎙️ Talk to Aria</button><button class="btn2" onclick="newDoc()">+ New doc</button><button class="btn2" onclick="go('settings')">📱 Install on phone / desktop</button></div></div>
+<div class="grid">${APPS.slice(1,9).map(a=>`<button class="app" onclick="go('${a[0]}')"><div class="ico">${a[1]}</div><b>${a[2]}</b><span>${a[3]}</span></button>`).join("")}</div>
+<div class="card"><b>Your office today:</b> ${c.docs} docs · ${c.sheets} sheets · ${c.decks} decks · ${c.mails} mail drafts · ${c.tasks} open tasks
+<p class="small mut">Honest v1 limits: this is the cloud/PWA office (installable, works offline after first load). It is not yet a Linux installer ISO. Mail sends through your own mail app. Aria local mode is built-in; a bigger cloud brain needs your own free Groq key in Settings.</p></div>`}
+/* ARIA */
+function vAria(m){m.innerHTML=`<div class="card"><h2>🎙️ Aria</h2><p class="mut small">Plain words. Examples: “open sheets” · “new task buy milk” · “new doc Meeting notes” · “what is 15% of 200” · “summarize welcome” · “help”</p>
+<div class="chat" id="chat">${S.chat.map(x=>`<div class="msg ${x.who==="me"?"me":"aria"}">${esc(x.text)}</div>`).join("")}</div>
+<div class="row" style="margin-top:.6rem"><input id="ask" placeholder="Ask Aria…" style="flex:1" onkeydown="if(event.key==='Enter')askAria()">
+<button class="btn" onclick="askAria()">Send</button><button class="btn2" onclick="listen()">🎤 Voice</button>
+<label style="margin:0"><input type="checkbox" id="speak" ${S.voice?"checked":""} style="width:auto" onchange="S.voice=this.checked;save()"> Aria speaks</label></div></div>`;
+$("#chat").scrollTop=1e9;$("#ask").focus()}
+function say(t){if(S.voice&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u)}}
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Voice input is not available in this browser. Typing works everywhere.");return}
+const r=new R();r.lang="en-US";r.onresult=e=>{$("#ask").value=e.results[0][0].transcript;askAria()};r.start()}
+async function askAria(){const q=$("#ask").value.trim();if(!q)return;S.chat.push({who:"me",text:q});save();vAria($("#main"));
+let a=ariaLocal(q);
+if(a===null){a=S.groq?await ariaGroq(q):"I can open apps, make tasks/docs, summarize, and do math locally. For open-ended questions, add your free Groq key in Settings — it stays in this browser."}
+S.chat.push({who:"aria",text:a});save();if(view==="aria")vAria($("#main"));say(a)}
+function ariaLocal(q){const s=q.toLowerCase();
+for(const a of APPS){if(s.includes("open "+a[2].toLowerCase())||s===a[2].toLowerCase()){setTimeout(()=>go(a[0]),600);return "Opening "+a[2]+" for you."}}
+if(s==="help"||s.includes("what can you do"))return "I can: open any app (say “open docs”), add tasks (“new task …”), start docs (“new doc …”), summarize a doc (“summarize welcome”), and do math (“what is 12*8”). I never move money or send anything without you.";
+if(s.startsWith("new task ")){const t=q.slice(9).trim();S.tasks.unshift({id:uid(),text:t,done:false,due:""});save();return "Task added: "+t}
+if(s.startsWith("new doc ")){const t=q.slice(8).trim()||"Untitled";S.docs.unshift({id:uid(),title:t,body:"",updated:Date.now()});sel.doc=0;save();setTimeout(()=>go("docs"),600);return "New doc started: "+t}
+if(s.startsWith("summarize")){const d=S.docs.find(d=>s.includes(d.title.toLowerCase().split(" ")[0]))||S.docs[0];if(!d)return "No docs yet.";
+const words=d.body.split(/\s+/).filter(Boolean);return `“${d.title}” — ${words.length} words. Starts: ${d.body.slice(0,220)}${d.body.length>220?"…":""}`}
+const math=s.replace("what is","").replace("% of","/100*").trim();
+if(/^[0-9+\-*/(). ]+$/.test(math)&&/[0-9]/.test(math)){try{const v=Function("return("+math+")")();if(isFinite(v))return math+" = "+Math.round(v*10000)/10000}catch(e){}}
+if(s.includes("hello")||s.includes("hi aria"))return "Hello "+S.name+". What shall we build today?";
+if(s.includes("thank"))return "You’re welcome. I’m right here.";
+return null}
+async function ariaGroq(q){try{const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.groq},
+body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:[{role:"system",content:"You are Aria, warm plain-words assistant in Ting Lott's AI Office System. Short helpful answers. Never promise income or medical outcomes."},{role:"user",content:q}]})});
+const j=await r.json();return j.choices?.[0]?.message?.content||"Cloud brain did not answer. Check your key in Settings."}catch(e){return "Cloud brain unreachable. Local mode still works."}}
+/* DOCS */
+function newDoc(){S.docs.unshift({id:uid(),title:"Untitled doc",body:"",updated:Date.now()});sel.doc=0;save();go("docs")}
+function vDocs(m){const d=S.docs[sel.doc];m.innerHTML=`<div class="split"><div class="card"><h2>📄 Docs</h2><button class="btn" onclick="newDoc()">+ New doc</button>
+<div class="list">${S.docs.map((x,i)=>`<button onclick="sel.doc=${i};render()"><b>${esc(x.title)}</b><br><span class="mut small">${new Date(x.updated).toLocaleString()}</span></button>`).join("")||"<p class=mut>No docs yet.</p>"}</div></div>
+<div class="card">${d?`<label>Title</label><input id="dt" value="${esc(d.title)}"><label>Document</label>
+<textarea id="db" rows="16">${esc(d.body)}</textarea><p class="mut small" id="wc"></p>
+<div class="row"><button class="btn" onclick="saveDoc()">Save</button><button class="btn2" onclick="dl('${esc(d.title)}.md',document.getElementById('db').value)">Download</button>
+<button class="btn2" onclick="window.print()">Print / PDF</button><button class="btn2" onclick="delItem('docs',${sel.doc})">Delete</button></div>`:"<p>Make your first doc.</p>"}</div></div>`;
+if(d){const wc=()=>$("#wc").textContent=($("#db").value.split(/\s+/).filter(Boolean).length)+" words";$("#db").oninput=wc;wc()}}
+function saveDoc(){const d=S.docs[sel.doc];d.title=$("#dt").value;d.body=$("#db").value;d.updated=Date.now();save();render()}
+/* SHEETS */
+function cellVal(sh,ref,seen){seen=seen||new Set();if(seen.has(ref))return "#LOOP";seen.add(ref);let v=sh.cells[ref]??"";
+if(typeof v==="string"&&v.startsWith("=")){let e=v.slice(1).toUpperCase();
+e=e.replace(/SUM\(([A-Z]\d+):([A-Z]\d+)\)/g,(m,a,b)=>{let t=0;for(const r of range(a,b))t+=num(cellVal(sh,r,seen));return t});
+e=e.replace(/[A-Z]\d+/g,r=>num(cellVal(sh,r,seen)));
+if(/^[0-9+\-*/(). ]+$/.test(e)){try{return Math.round(Function("return("+e+")")()*10000)/10000}catch(err){return "#ERR"}}return "#ERR"}
+return v}
+function num(v){const n=parseFloat(v);return isNaN(n)?0:n}
+function range(a,b){const ca=a[0].charCodeAt(0),cb=b[0].charCodeAt(0),ra=+a.slice(1),rb=+b.slice(1),out=[];
+for(let c=Math.min(ca,cb);c<=Math.max(ca,cb);c++)for(let r=Math.min(ra,rb);r<=Math.max(ra,rb);r++)out.push(String.fromCharCode(c)+r);return out}
+function vSheets(m){const sh=S.sheets[sel.sheet];const cols="ABCDEFGH".split("");
+m.innerHTML=`<div class="card"><h2>📊 Sheets</h2><div class="row"><select id="shsel" style="max-width:280px" onchange="sel.sheet=+this.value;render()">
+${S.sheets.map((x,i)=>`<option value="${i}" ${i===sel.sheet?"selected":""}>${esc(x.title)}</option>`).join("")}</select>
+<button class="btn2" onclick="newSheet()">+ New sheet</button>${sh?`<button class="btn2" onclick="exportCSV()">Export CSV</button>`:""}</div>
+${sh?`<label>Title</label><input id="sht" value="${esc(sh.title)}" onchange="S.sheets[${sel.sheet}].title=this.value;save()">
+<p class="mut small">Type values or formulas: =B2-B3-B4 · =SUM(B2:B4). Results show when you leave the cell.</p>
+<div style="overflow:auto"><table class="sheet"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>
+${Array.from({length:14},(_,r)=>`<tr><th>${r+1}</th>${cols.map(c=>{const ref=c+(r+1);const raw=sh.cells[ref]??"";const shown=String(raw).startsWith("=")?cellVal(sh,ref):raw;
+return `<td><input value="${esc(shown)}" data-ref="${ref}" onfocus="this.value=${JSON.stringify(String(raw))}" onchange="setCell('${ref}',this.value)"></td>`}).join("")}</tr>`).join("")}
+</table></div>`:""}</div>`}
+function setCell(ref,v){S.sheets[sel.sheet].cells[ref]=v;S.sheets[sel.sheet].updated=Date.now();save();render()}
+function newSheet(){S.sheets.unshift({id:uid(),title:"New sheet",cells:{A1:"Item",B1:"Amount"},updated:Date.now()});sel.sheet=0;save();render()}
+function exportCSV(){const sh=S.sheets[sel.sheet],cols="ABCDEFGH".split("");let csv="";
+for(let r=1;r<=14;r++)csv+=cols.map(c=>JSON.stringify(String(cellVal(sh,c+r)))).join(",")+"\n";dl(sh.title+".csv",csv)}
+/* SLIDES */
+function vSlides(m){const d=S.decks[sel.deck];const sl=d?.slides[sel.slide];
+m.innerHTML=`<div class="split"><div class="card"><h2>🖥️ Slides</h2><button class="btn" onclick="newDeck()">+ New deck</button>
+<div class="list">${S.decks.map((x,i)=>`<button onclick="sel.deck=${i};sel.slide=0;render()"><b>${esc(x.title)}</b><br><span class="mut small">${x.slides.length} slides</span></button>`).join("")}</div></div>
+<div>${d&&sl?`<div class="slide"><div class="small">Slide ${sel.slide+1} / ${d.slides.length}</div><h2>${esc(sl.t)}</h2><p>${esc(sl.b)}</p></div>
+<div class="card"><label>Deck title</label><input id="dkt" value="${esc(d.title)}"><label>Slide title</label><input id="slt" value="${esc(sl.t)}">
+<label>Slide text</label><textarea id="slb" rows="5">${esc(sl.b)}</textarea>
+<div class="row" style="margin-top:.6rem"><button class="btn" onclick="saveSlide()">Save slide</button>
+<button class="btn2" onclick="sel.slide=Math.max(0,sel.slide-1);render()">← Prev</button>
+<button class="btn2" onclick="sel.slide=Math.min(${d.slides.length-1},sel.slide+1);render()">Next →</button>
+<button class="btn2" onclick="addSlide()">+ Slide</button><button class="btn2" onclick="present()">▶ Present</button></div></div>`:"<div class=card>Make a deck.</div>"}</div></div>`}
+function newDeck(){S.decks.unshift({id:uid(),title:"New deck",slides:[{t:"Title",b:"Your words here"}],updated:Date.now()});sel.deck=0;sel.slide=0;save();render()}
+function saveSlide(){const d=S.decks[sel.deck];d.title=$("#dkt").value;d.slides[sel.slide]={t:$("#slt").value,b:$("#slb").value};d.updated=Date.now();save();render()}
+function addSlide(){S.decks[sel.deck].slides.push({t:"New slide",b:""});sel.slide=S.decks[sel.deck].slides.length-1;save();render()}
+function present(){const d=S.decks[sel.deck];let i=0;const show=()=>{const s=d.slides[i];
+document.body.innerHTML=`<div style="min-height:100vh;background:#0b1f3a;color:#fff;display:grid;place-items:center;padding:2rem;text-align:center" onclick="next()">
+<div><div class="small">${i+1} / ${d.slides.length} — tap for next</div><h1 style="font-size:3rem">${esc(s.t)}</h1><p style="font-size:1.4rem;white-space:pre-wrap">${esc(s.b)}</p></div></div>`;
+window.next=()=>{i++;if(i>=d.slides.length)location.reload();else show()}};show()}
+/* MAIL */
+function vMail(m){const x=S.mails[sel.mail];m.innerHTML=`<div class="split"><div class="card"><h2>✉️ Mail drafts</h2>
+<button class="btn" onclick="newMail()">+ New draft</button><div class="list">
+${S.mails.map((y,i)=>`<button onclick="sel.mail=${i};render()"><b>${esc(y.subject||"(no subject)")}</b><br><span class="mut small">${esc(y.to||"no address yet")}</span></button>`).join("")}</div>
+<p class="mut small">This office writes drafts. Sending opens your own mail app — you press send there. Nothing leaves this page by itself.</p></div>
+<div class="card">${x?`<label>To</label><input id="mto" value="${esc(x.to)}"><label>Subject</label><input id="msub" value="${esc(x.subject)}">
+<label>Message</label><textarea id="mbody" rows="12">${esc(x.body)}</textarea>
+<div class="row" style="margin-top:.6rem"><button class="btn" onclick="saveMail()">Save draft</button>
+<button class="btnGold" onclick="sendMail()">Open in my mail app →</button>
+<button class="btn2" onclick="delItem('mails',${sel.mail})">Delete</button></div>`:""}</div></div>`}
+function newMail(){S.mails.unshift({id:uid(),to:"",subject:"",body:"Hi,\n\n",updated:Date.now()});sel.mail=0;save();render()}
+function saveMail(){const x=S.mails[sel.mail];x.to=$("#mto").value;x.subject=$("#msub").value;x.body=$("#mbody").value;x.updated=Date.now();save();render()}
+function sendMail(){saveMail();const x=S.mails[sel.mail];
+location.href="mailto:"+encodeURIComponent(x.to)+"?subject="+encodeURIComponent(x.subject)+"&body="+encodeURIComponent(x.body)}
+/* FILES */
+function vFiles(m){const items=[...S.docs.map(d=>["📄 Doc",d.title,"docs"]),...S.sheets.map(d=>["📊 Sheet",d.title,"sheets"]),
+...S.decks.map(d=>["🖥️ Deck",d.title,"slides"]),...S.mails.map(d=>["✉️ Draft",d.subject||"(no subject)","mail"])];
+m.innerHTML=`<div class="card"><h2>🗂️ Files</h2><p class="mut">Everything in your office, in one place. Backup is a file you own — keep it safe, restore it on any phone or computer.</p>
+<div class="row"><button class="btn" onclick="backup()">⬇ Download backup</button>
+<label class="btn2" style="margin:0">⬆ Restore backup<input type="file" accept=".json" hidden onchange="restore(this)"></label></div>
+<div class="list">${items.map(i=>`<button onclick="go('${i[2]}')">${i[0]} — <b>${esc(i[1])}</b></button>`).join("")||"<p class=mut>Empty office.</p>"}</div></div>`}
+function backup(){dl("ai-office-system-backup.json",JSON.stringify(S,null,2))}
+function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(!x.docs)throw 0;S=x;save();alert("Backup restored.");go("home")}catch(e){alert("That file is not an AI Office backup.")}})}
+function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function delItem(k,i){if(confirm("Delete this?")){S[k].splice(i,1);sel={doc:0,sheet:0,deck:0,mail:0,slide:0};save();render()}}
+/* TASKS + CALENDAR */
+function vTasks(m){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+let cells="";for(let i=0;i<first;i++)cells+="<div></div>";
+for(let d=1;d<=days;d++){const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const ev=S.events.filter(e=>e.date===ds).map(e=>"<br>• "+esc(e.title)).join("");
+cells+=`<div class="${d===now.getDate()?"today":""}"><b>${d}</b>${ev}</div>`}
+m.innerHTML=`<div class="split"><div class="card"><h2>✅ Tasks</h2><div class="row"><input id="nt" placeholder="New task" style="flex:1" onkeydown="if(event.key==='Enter')addTask()"><button class="btn" onclick="addTask()">Add</button></div>
+${S.tasks.map((t,i)=>`<label style="font-weight:400"><input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="S.tasks[${i}].done=this.checked;save();render()"> ${t.done?"<s>":""}${esc(t.text)}${t.done?"</s>":""}</label>`).join("")||"<p class=mut>No tasks. Ask Aria to add one.</p>"}</div>
+<div class="card"><h2>📅 ${now.toLocaleString(undefined,{month:"long",year:"numeric"})}</h2><div class="cal">${cells}</div>
+<label>New event</label><div class="row"><input id="ev" placeholder="Event title" style="flex:1"><input id="evd" type="date" style="max-width:170px"><button class="btn" onclick="addEvent()">Add</button></div></div></div>`}
+function addTask(){const t=$("#nt").value.trim();if(!t)return;S.tasks.unshift({id:uid(),text:t,done:false,due:""});save();render()}
+function addEvent(){const t=$("#ev").value.trim(),d=$("#evd").value;if(!t||!d)return;S.events.push({id:uid(),title:t,date:d});save();render()}
+/* COMMAND + SETTINGS */
+function vCommand(m){const links=[["AI Command Center","https://shop.artistrystore.com/ai-command-center/"],["Cozy Hub free tools","https://shop.artistrystore.com/cozy-hub/"],
+["Survival & Growth Course","https://shop.artistrystore.com/cozy-hub/survival-growth-course/"],["Launchpad + Snapshot","https://shop.artistrystore.com/cozy-hub/launchpad-studio/"],
+["Survival Funnel","https://shop.artistrystore.com/cozy-hub/survival-funnel/"],["HumanPal Funnel","https://shop.artistrystore.com/cozy-hub/humanpal-funnel/"],
+["Listing Lift","https://shop.artistrystore.com/cozy-hub/listing-lift/"],["Business Dashboard","https://shop.artistrystore.com/cozy-hub/business-dashboard/"]];
+m.innerHTML=`<div class="card"><h2>🧭 Command Center</h2><p class="mut">Your ARTISY tools, one tap. Status: <b>${navigator.onLine?"online":"offline — office still works"}</b> · Device: ${/Mobi|Android/i.test(navigator.userAgent)?"phone":"desktop"} · Storage: this browser, backed up by you.</p>
+<div class="grid">${links.map(l=>`<a class="app" style="text-decoration:none;color:inherit" href="${l[1]}" target="_blank" rel="noopener"><b>${l[0]}</b><span>Open ↗</span></a>`).join("")}</div></div>`}
+function vSettings(m){m.innerHTML=`<div class="card"><h2>⚙️ Settings</h2>
+<label>Your name</label><input id="nm" value="${esc(S.name)}">
+<label>Aria cloud brain — your free Groq key (optional)</label><input id="gk" type="password" value="${esc(S.groq)}" placeholder="Leave blank for local mode">
+<p class="mut small">Key stays in this browser only and is sent only to Groq when you ask Aria an open-ended question. Never paste passwords or customer data into any AI.</p>
+<div class="row"><button class="btn" onclick="S.name=document.getElementById('nm').value;S.groq=document.getElementById('gk').value.trim();save();alert('Saved.')">Save settings</button></div>
+<h3>Install — phone</h3><p>Android Chrome: tap <b>Install app</b> (top) or ⋮ → <b>Add to Home screen</b>. iPhone Safari: Share → <b>Add to Home Screen</b>.</p>
+<h3>Install — desktop</h3><p>Chrome/Edge: click the install icon in the address bar, or <b>Install app</b> above. It opens like a real program, offline too.</p>
+<h3>Your data</h3><div class="row"><button class="btn2" onclick="backup()">⬇ Backup</button>
+<button class="btn2" style="color:var(--bad)" onclick="if(confirm('Erase this office on this device? Backup first!')){localStorage.removeItem(KEY);location.reload()}">Erase local office</button></div>
+<p class="mut small">v1 cloud/PWA. Next stage: Linux laptop install (Ubuntu + Aria) — sample first, on Ting's word. Support: free forever, in writing.</p></div>`}
+/* shell */
+function tick(){$("#clock").textContent=new Date().toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
+$("#net").textContent=navigator.onLine?"● online":"● offline"}
+setInterval(tick,30000);tick();addEventListener("online",tick);addEventListener("offline",tick);
+let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").hidden=false});
+$("#installBtn").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$("#installBtn").hidden=true}};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+nav();render();
+</script></body></html>
