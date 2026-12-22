@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTISY Recall Shelf — Find What Was Said | AI Command Center</title>
+<meta name="description" content="Free ARTISY Recall Shelf for AI Command Center: save meeting transcripts in your browser, search by what was said, file into colored folders, and ask a folder — answers quote your own words with meeting and date.">
+<style>
+:root{--bg:#0d1420;--card:#16202f;--ink:#eef3fa;--mut:#a7b4c8;--line:#2a3a52;--acc:#f2a900;--acc2:#3ec6a7;--hi:#ffe08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:840px;margin:auto;padding:22px 16px 56px}h1{font-size:2.1rem;margin:0}h2{margin:26px 0 8px}
+.sub,.small{color:var(--mut)}.small{font-size:.92rem}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;max-width:100%}
+input,textarea{width:100%}button{cursor:pointer;font-weight:600}button.go{background:var(--acc);color:#141000;border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input{flex:1;min-width:170px}
+.tab{border-top:5px solid var(--c,var(--line));border-radius:6px 14px 0 0}.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+mark{background:var(--hi);color:#2b2200;padding:0 2px}pre{white-space:pre-wrap;font:inherit;max-height:340px;overflow:auto}
+.banner{background:linear-gradient(135deg,#1b2a44,#123a33);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+a{color:var(--acc2)}details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+.cite{border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin:10px 0}
+</style></head><body><main>
+<p class="small">📚 ARTISY · AI Command Center · Free tool</p>
+<h1>📚 Recall Shelf</h1>
+<p class="sub">Never dig through meeting notes again. Save a transcript, search it by <b>what was said</b> — “where the launch date moved” — file meetings into colored folders, and ask a folder who owns what. This is the memory desk for your AI employees: hand Aria, Librarian, Greeter and Tally the folder export and they work from what was actually decided.</p>
+<p class="small">🔒 Private by design: transcripts save <b>in this browser only</b> — nothing is uploaded. Search and answers run on your device and quote your own words back with the meeting name and date. Export a backup below before switching phones or browsers.</p>
+
+<div class="row"><input id="q" placeholder="Describe what was said — e.g. where the launch date moved" aria-label="Search meetings"><button class="go" id="find">Search</button></div>
+<p id="msg" role="status" class="small"></p>
+<div id="results"></div>
+
+<h2>Folders</h2><div class="row" id="folders"></div>
+<div id="tools"></div>
+<h2 id="title">All meetings</h2><div id="list"></div>
+
+<details open><summary>Add a meeting</summary>
+<div class="row"><input id="mt" placeholder="Title" aria-label="Title"><input id="md" type="date" aria-label="Date" style="flex:0 1 170px"><input id="ms" placeholder="Recurring series name (optional)" aria-label="Series"></div>
+<div class="row"><input id="mf" type="file" accept=".txt,.vtt,.srt,.md" aria-label="Transcript file"></div>
+<textarea id="mx" rows="6" placeholder="Paste the transcript — speaker names help:  Ana: We moved the launch to January 12."></textarea>
+<div class="row"><button class="go" id="add">Save meeting</button><button id="demo">Load 3 sample meetings</button></div>
+</details>
+
+<details><summary>Backup &amp; restore</summary>
+<p class="small">Your shelf lives in this browser. Download a backup file to keep it safe or move it to another device.</p>
+<div class="row"><button id="backup">⬇ Download backup (.json)</button>
+<label class="small">Restore: <input id="restore" type="file" accept=".json" style="width:auto"></label></div>
+</details>
+
+<div class="banner"><h2 style="margin-top:0">Want the whole front desk built for you?</h2>
+<p>AI Command Center gives your business its own AI employees — Aria at the front desk, Librarian on catalog and books, Greeter welcoming your community, Tally watching the numbers — with job limits and a human approving anything that matters. Similar tools bought separately run about $309/month; AICC is one payment, yours to keep.</p>
+<p><a href="https://tlott12.gumroad.com/l/qdltaz" target="_blank" rel="noopener"><b>Get AI Command Center →</b></a> &nbsp;·&nbsp; <a href="../agent-forge/">Forge your agent team free</a> &nbsp;·&nbsp; <a href="../">More free Cozy Hub tools</a> &nbsp;·&nbsp; <a href="https://sendfox.com/form/3onlnv/10ykgv" target="_blank" rel="noopener">Free business kit by email</a></p>
+<p class="small">Free tool by T. Lott Creative. Answers quote only what your transcripts say — check the cited meeting before you act on them. No income promises, ever.</p></div>
+</main><script>
+const KEY='recall-shelf-aicc-v1', $=id=>document.getElementById(id);
+const E=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!==''&&x!=null));return e};
+const B=(t,f,p={})=>E('button',{textContent:t,onclick:f,...p});
+const say=t=>$('msg').textContent=t;
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let M=[],F=[],cur='all';
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');M=d.M||[];F=d.F||[]}catch(e){M=[];F=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({M,F}))}catch(e){say('Browser storage is full or blocked — export a backup now.')}}
+function save(o){const l=o.kind==='m'?M:F,i=l.findIndex(x=>x.id===o.id);i<0?l.push(o):l[i]=o;persist();render()}
+function drop(o){M=M.filter(x=>x.id!==o.id);F=F.filter(x=>x.id!==o.id);persist();render()}
+const inF=()=>{const f=F.find(x=>x.id===cur);
+ const l=f?M.filter(m=>f.items.includes(m.id)):cur==='unfiled'?M.filter(m=>!F.some(x=>x.items.includes(m.id))):M;
+ return [...l].sort((a,b)=>String(b.date).localeCompare(String(a.date)))};
+// --- local search: word overlap weighted by rarity, exact excerpts only ---
+const STOP=new Set('the a an and or of to in on for with was were is are be been what when where who whom how why did do does said say about from that this it its at by as we you they he she i our your their them us me my'.split(' '));
+const words=s=>(String(s).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!STOP.has(w));
+function rank(q,l){const t=[...new Set(words(q))];if(!t.length)return[];
+ const idf=t.map(w=>Math.log(1+l.length/(1+l.filter(m=>(m.title+' '+m.text).toLowerCase().includes(w)).length)));
+ return l.map(m=>{const s=(m.title+' '+m.text).toLowerCase();
+  return{m,s:t.reduce((a,w,i)=>{const n=s.split(w).length-1;return a+idf[i]*n/(n+1.5)},0)}})
+ .filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
+const lines=t=>String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean);
+function bestLines(q,text,n){const t=new Set(words(q));
+ return lines(text).map((ln,i)=>({ln,i,s:words(ln).filter(w=>t.has(w)).length}))
+  .filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,n).sort((a,b)=>a.i-b.i).map(x=>x.ln)}
+function highlight(text,q){const frag=document.createDocumentFragment();const t=[...new Set(words(q))];
+ if(!t.length){frag.append(text);return frag}
+ const re=new RegExp('('+t.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+ text.split(re).forEach(part=>{frag.append(t.includes(part.toLowerCase())?E('mark',{textContent:part}):part)});return frag}
+function card(m,extra){const f=F.find(x=>x.id===cur);let armed;
+ const sel=E('select',{ariaLabel:'Add to folder',onchange:()=>{const t=F.find(x=>x.id===sel.value);if(!t)return;
+   const all=ser.checked&&m.series?M.filter(x=>x.series===m.series):[m];
+   save({...t,items:[...new Set([...t.items,...all.map(x=>x.id)])]});say('Added '+all.length+' meeting(s) to '+t.name)}},
+  E('option',{textContent:'Add to folder…',value:''}),...F.map(x=>E('option',{value:x.id,textContent:x.name})));
+ const ser=E('input',{type:'checkbox',style:'width:auto'});
+ return E('article',{},E('b',{textContent:m.title}),E('br'),
+  E('small',{className:'small',textContent:m.date+(m.series?' · series: '+m.series:'')}),...(extra||[]),
+  E('details',{},E('summary',{textContent:'Transcript and actions'}),E('pre',{textContent:m.text}),
+   E('div',{className:'row'},F.length?sel:'',m.series?E('label',{},ser,' whole series'):'',
+    f?B('Remove from folder',()=>save({...f,items:f.items.filter(i=>i!==m.id)})):'',
+    B('Delete meeting',e=>{if(!armed){armed=1;e.target.textContent='Tap again to delete';return}drop(m);say('Meeting deleted.')}))))}
+function render(){
+ const tab=(id,n,c)=>B(n,()=>{cur=id;render()},{className:'tab',ariaPressed:String(cur===id),style:c?'--c:'+c:''});
+ $('folders').replaceChildren(tab('all','All ('+M.length+')'),tab('unfiled','Unfiled'),
+  ...F.map(f=>tab(f.id,f.name+' ('+f.items.length+')',f.color)),
+  B('+ New folder',()=>{const o={kind:'f',id:uid('f'),name:'New folder',desc:'',color:'#f2a900',items:[]};cur=o.id;save(o);say('Folder created — name it below.')}));
+ const f=F.find(x=>x.id===cur),t=$('tools');
+ $('title').textContent=f?f.name:cur==='unfiled'?'Unfiled meetings':'All meetings';
+ if(!t.contains(document.activeElement)){t.replaceChildren();if(f){
+  const n=E('input',{value:f.name,ariaLabel:'Folder name'}),d=E('input',{value:f.desc||'',placeholder:'Description',ariaLabel:'Description'}),
+   c=E('input',{type:'color',value:f.color,ariaLabel:'Color',style:'flex:0 0 60px;height:42px;padding:2px'}),
+   a=E('input',{placeholder:'Ask this folder — e.g. who owns the customer email?',ariaLabel:'Question'}),out=E('div');let armed;
+  const preset=(label,q)=>B(label,()=>{a.value=q;ask(q,out)});
+  t.append(E('div',{className:'row'},n,d,c,
+    B('Save folder',e=>{e.target.blur();save({...f,name:n.value.trim()||f.name,desc:d.value,color:c.value});say('Folder saved.')}),
+    B('⬇ Export folder',()=>exp(f)),
+    B('Delete folder',e=>{if(!armed){armed=1;e.target.textContent='Tap again (meetings stay)';return}cur='all';e.target.blur();drop(f);say('Folder deleted; meetings kept.')})),
+   E('div',{className:'row'},a,B('Ask',()=>ask(a.value,out),{className:'go'})),
+   E('div',{className:'row'},preset('✅ Action items','action items owner will do by'),preset('📌 Decisions','decided decision agreed'),preset('📅 Dates & deadlines','date deadline by when moved')),
+   out)}}
+ const l=inF();
+ $('list').replaceChildren(...(l.length?l.map(m=>card(m)):[E('p',{className:'small',textContent:'No meetings here yet. Add one below, or load the samples to try search.'})]))}
+function download(name,data,type){const a=E('a',{href:URL.createObjectURL(new Blob([data],{type:type||'text/plain'})),download:name});
+ document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+function exp(f){const ms=M.filter(m=>f.items.includes(m.id));
+ download(f.name.replace(/[^\w-]+/g,'-').toLowerCase()+'.md',
+  '# '+f.name+'\n'+(f.desc||'')+'\n\n'+ms.map(m=>'## '+m.title+' ('+m.date+')\n\n'+m.text).join('\n\n'),'text/markdown');
+ say('Folder exported as Markdown.')}
+function find(){const q=$('q').value.trim(),R=$('results');R.replaceChildren();if(!q)return;
+ const scope=inF(),r=rank(q,scope).slice(0,5);
+ if(!r.length){say('No matches in '+(cur==='all'?'your shelf':'this folder')+'. Try the words people actually said.');return}
+ R.append(E('h2',{textContent:'Matches'}),...r.map(({m})=>{
+  const ex=bestLines(q,m.text,2);
+  return card(m,ex.map(ln=>E('p',{className:'cite'},highlight(ln,q))))}));
+ say(r.length+' match(es), best first. Excerpts are copied word for word.')}
+function ask(q,out){q=String(q||'').trim();out.replaceChildren();if(!q)return;
+ const scope=inF();if(!scope.length){out.append(E('p',{className:'small',textContent:'Add meetings to this folder first.'}));return}
+ const r=rank(q,scope).slice(0,4);let found=0;
+ const blocks=r.flatMap(({m})=>bestLines(q,m.text,3).map(ln=>{found++;
+   return E('div',{className:'cite'},highlight(ln,q),E('br'),E('small',{className:'small',textContent:'— '+m.title+', '+m.date}))}));
+ out.append(E('p',{className:'small',textContent:found?'From your transcripts, word for word:':'Nothing in this folder matches those words. Try names, dates, or the exact phrase used.'}),...blocks)}
+const clean=t=>String(t).replace(/^WEBVTT.*$/m,'').replace(/^\d+\s*$/gm,'')
+ .replace(/^\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->.*$/gm,'').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim();
+const meet=(title,date,series,text)=>({kind:'m',id:uid('m'),title,date:date||new Date().toLocaleDateString('en-CA'),series,text:String(text).slice(0,200000)});
+$('find').onclick=find;$('q').onkeydown=e=>{if(e.key==='Enter')find()};
+$('mf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('mx').value=clean(await f.text());if(!$('mt').value)$('mt').value=f.name.replace(/\.[^.]+$/,'');say('Transcript loaded — check it, then Save meeting.')};
+$('add').onclick=()=>{if(!$('mt').value.trim()||!$('mx').value.trim())return say('Add a title and a transcript first.');
+ save(meet($('mt').value.trim(),$('md').value,$('ms').value.trim(),clean($('mx').value)));
+ ['mt','md','ms','mx','mf'].forEach(i=>$(i).value='');say('Meeting saved on this device.')};
+$('demo').onclick=()=>{[['Sample: Bakery launch planning','2026-11-03','Weekly sync','Rosa: The oven repair slipped again.\nMarcus: Then we move opening day from December 1 to January 12.\nRosa: Agreed. Marcus owns the customer email by Friday.\nPriya: I will update the menu prices this week.'],
+ ['Sample: Client renewal call','2026-11-18','','June: The client will renew if we add monthly reports.\nDevon: I can scope the report by Friday.\nJune: Decided — offer ten percent off for a two-year term.\nDevon: I will send the draft contract Monday.'],
+ ['Sample: Pricing review','2026-12-02','','Rosa: The free trial is not converting.\nMarcus: Drop the trial and offer a 30 day refund instead.\nPriya: Decided, we drop the trial in February.\nRosa: Priya owns the pricing page update.']]
+ .forEach(a=>{const m=meet(...a);M.push(m)});persist();render();say('3 sample meetings loaded. Try searching: launch date moved')};
+$('backup').onclick=()=>{download('recall-shelf-backup.json',JSON.stringify({M,F},null,2),'application/json');say('Backup downloaded.')};
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!Array.isArray(d.M)||!Array.isArray(d.F))throw 0;
+  M=d.M;F=d.F;cur='all';persist();render();say('Shelf restored: '+M.length+' meetings, '+F.length+' folders.')}
+ catch(x){say('That file is not a Recall Shelf backup.')}};
+load();render();
+say(M.length?M.length+' meeting(s) on your shelf, saved in this browser.':'Your shelf is empty — add a meeting or load the samples.');
+</script></body></html>
