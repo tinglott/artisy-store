@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTISY SQL Cheatsheet — Commands, Joins & Practice | AI Command Center</title>
+<meta name="description" content="Free ARTISY SQL Cheatsheet for AI Command Center: search commands, see joins visually, copy examples, and practice real queries on sample tables right in your browser.">
+<style>
+:root{--bg:#0d1420;--card:#16202f;--ink:#eef3fa;--mut:#a7b4c8;--line:#2a3a52;--acc:#f2a900;--acc2:#3ec6a7;--code:#0a0f18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:22px 16px 56px}h1{font-size:2.1rem;margin:0}h2{margin:30px 0 8px}
+.sub,.small{color:var(--mut)}.small{font-size:.92rem}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;max-width:100%}
+input,textarea{width:100%}button{cursor:pointer;font-weight:600}button.go{background:var(--acc);color:#141000;border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input{flex:1;min-width:170px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;white-space:pre-wrap}
+.kw{color:var(--acc);font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.banner{background:linear-gradient(135deg,#1b2a44,#123a33);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:30px}
+a{color:var(--acc2)}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:#1b2a44}
+.chip{border-radius:999px;padding:5px 12px}.chip[aria-pressed=true]{background:var(--acc);color:#141000}
+.venn{display:flex;justify-content:center;padding:6px}.step{display:flex;gap:10px;align-items:center;margin:6px 0}.num{background:var(--acc);color:#141000;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:800;flex:none}
+</style></head><body><main>
+<p class="small">🗄️ ARTISY · AI Command Center · Free tool</p>
+<h1>🗄️ SQL Cheatsheet</h1>
+<p class="sub">The data desk for your AI employees. Search every command in plain words, <b>see</b> how joins match rows, copy ready examples, then practice real queries on sample shop tables — right here, nothing to install. Hand Tally or Librarian a query you built and they work from your real numbers.</p>
+
+<h2>1 · Search commands</h2>
+<div class="row"><input id="q" placeholder="Try: filter, join, count, sort, group…" aria-label="Search SQL commands"></div>
+<div class="row" id="cats"></div>
+<div id="cmds"></div>
+
+<h2>2 · Joins, seen simply</h2>
+<p class="small">Two tables: <b>customers</b> and <b>orders</b>. Tap a join — the shaded part is which rows come back.</p>
+<div class="row" id="joinBtns"></div>
+<article><div class="venn" id="venn"></div><p id="joinText"></p><pre id="joinSql"></pre>
+<button id="copyJoin">Copy this join</button> <span class="small" id="copyMsg" role="status"></span></article>
+
+<h2>3 · Copy-ready examples</h2>
+<div id="examples"></div>
+
+<h2>4 · Practice — run real queries</h2>
+<p class="small">Sample tables live in your browser. Pick a starter, change it, press Run. Supported: SELECT, FROM, WHERE, AND/OR, LIKE, IN, IS NULL, JOIN … ON, GROUP BY, HAVING, ORDER BY, LIMIT, COUNT/SUM/AVG/MAX/MIN, AS.</p>
+<div class="grid" id="tables"></div>
+<div class="row" id="starters"></div>
+<textarea id="sql" rows="4" aria-label="Your SQL query">SELECT name, city FROM customers WHERE city = 'Valdosta';</textarea>
+<div class="row"><button class="go" id="run">▶ Run query</button><button id="copySql">Copy query</button><span class="small" id="runMsg" role="status"></span></div>
+<div id="result"></div>
+
+<h2>5 · Build a query step by step</h2>
+<div class="row">
+<select id="bTable" aria-label="Table"><option>customers</option><option>orders</option><option>products</option></select>
+<select id="bCol" aria-label="Column"></select>
+<select id="bOp" aria-label="Operator"><option value="">no filter</option><option>=</option><option>&gt;</option><option>&lt;</option><option>LIKE</option></select>
+<input id="bVal" placeholder="value" style="flex:1;min-width:120px" aria-label="Filter value">
+<select id="bSort" aria-label="Sort"><option value="">no sort</option></select>
+</div>
+<pre id="built"></pre>
+<div class="row"><button class="go" id="runBuilt">Run built query</button></div>
+
+<h2>6 · Order SQL actually runs in</h2>
+<p class="small">You write SELECT first — the database runs it near last. That is why WHERE cannot use a nickname you made in SELECT, but ORDER BY can.</p>
+<div id="order"></div>
+
+<div class="banner">
+<h2 style="margin-top:0">🤖 AI Command Center</h2>
+<p>AI Command Center gives your business its own AI employees — Aria at the front desk, Librarian on catalog and books, Greeter welcoming your community, Tally watching the numbers — with job limits and a human approving anything that matters. Similar tools bought separately run about $309/month; AICC is one payment, yours to keep.</p>
+<p><a href="https://tlott12.gumroad.com/l/qdltaz">Get AI Command Center →</a> · <a href="https://sendfox.com/form/3onlnv/10ykgv">Free business kit by email →</a> · <a href="../agent-forge/">Agent Forge</a> · <a href="../recall-shelf/">Recall Shelf</a></p>
+</div>
+<p class="small">Original ARTISY wording and design, built from standard SQL references. Practice data is sample data in your browser only — nothing is uploaded. Like · Share · Save · Follow</p>
+</main>
+<script>
+"use strict";
+const CMDS=[
+["SELECT","Read","Pick which columns come back.","SELECT name, city FROM customers;"],
+["FROM","Read","Say which table to read.","SELECT * FROM orders;"],
+["WHERE","Filter","Keep only rows that pass a test.","SELECT * FROM orders WHERE total > 50;"],
+["AND / OR","Filter","Combine tests: both true, or either true.","WHERE city='Valdosta' AND total > 50"],
+["LIKE","Filter","Match text by pattern; % means anything.","WHERE name LIKE 'A%'"],
+["IN","Filter","Match any value in a list.","WHERE city IN ('Valdosta','Tifton')"],
+["IS NULL","Filter","Find rows where a value is missing.","WHERE email IS NULL"],
+["CASE","Read","Make a label based on a test, like if/then.","CASE WHEN total>100 THEN 'big' ELSE 'small' END"],
+["AS","Read","Give a column or table a short nickname.","SELECT COUNT(*) AS orders_count"],
+["JOIN … ON","Combine","Match rows from two tables on a shared key.","FROM orders JOIN customers ON orders.customer_id = customers.id"],
+["GROUP BY","Summarize","Roll rows into one row per group.","GROUP BY city"],
+["HAVING","Summarize","Filter groups after grouping (WHERE filters rows).","HAVING COUNT(*) > 2"],
+["COUNT","Summarize","How many rows.","SELECT COUNT(*) FROM orders;"],
+["SUM","Summarize","Add a column up.","SELECT SUM(total) FROM orders;"],
+["AVG","Summarize","Average of a column.","SELECT AVG(total) FROM orders;"],
+["MAX / MIN","Summarize","Biggest / smallest value.","SELECT MAX(total) FROM orders;"],
+["ORDER BY","Sort","Sort results; add DESC for biggest first.","ORDER BY total DESC"],
+["LIMIT","Sort","Keep only the first N rows.","ORDER BY total DESC LIMIT 5"],
+["DISTINCT","Read","Remove duplicate values.","SELECT DISTINCT city FROM customers;"],
+["CREATE TABLE","Change","Make a new table with named columns.","CREATE TABLE notes (id INT, text VARCHAR(200));"],
+["INSERT INTO","Change","Add a new row.","INSERT INTO notes (id, text) VALUES (1, 'hello');"],
+["UPDATE … SET","Change","Change values in rows that match WHERE.","UPDATE products SET price = 9.99 WHERE id = 3;"],
+["DELETE FROM","Change","Remove rows that match WHERE. Careful!","DELETE FROM notes WHERE id = 1;"],
+["ALTER TABLE","Change","Add or drop a column.","ALTER TABLE notes ADD COLUMN tag VARCHAR(50);"],
+["DROP TABLE","Change","Delete a whole table. No undo — double-check first.","DROP TABLE notes;"]];
+const cats=["All",...new Set(CMDS.map(c=>c[1]))];let cat="All";
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+$("cats").innerHTML=cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;[...$("cats").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===cat));drawCmds()};
+function drawCmds(){const q=$("q").value.toLowerCase();const hits=CMDS.filter(c=>(cat==="All"||c[1]===cat)&&(!q||(c[0]+" "+c[2]).toLowerCase().includes(q)));
+$("cmds").innerHTML=hits.length?hits.map(c=>`<article><span class="kw">${esc(c[0])}</span> <span class="small">· ${c[1]}</span><br>${esc(c[2])}<pre>${esc(c[3])}</pre></article>`).join(""):'<p class="small">No match — try “filter”, “count”, or “join”.</p>'}
+$("q").oninput=drawCmds;drawCmds();
+
+const JOINS={
+"INNER JOIN":["Only customers who have orders, matched pairs only.","SELECT customers.name, orders.total\nFROM customers\nINNER JOIN orders ON orders.customer_id = customers.id;","mid"],
+"LEFT JOIN":["Every customer, with their orders if any — customers with no orders still show, order columns empty.","SELECT customers.name, orders.total\nFROM customers\nLEFT JOIN orders ON orders.customer_id = customers.id;","left"],
+"RIGHT JOIN":["Every order, with its customer if known — orders with no matching customer still show.","SELECT customers.name, orders.total\nFROM customers\nRIGHT JOIN orders ON orders.customer_id = customers.id;","right"],
+"FULL JOIN":["Everyone from both sides, matched where possible, empty where not.","SELECT customers.name, orders.total\nFROM customers\nFULL JOIN orders ON orders.customer_id = customers.id;","full"]};
+let join="INNER JOIN";
+function venn(kind){const L=kind==="left"||kind==="full",R=kind==="right"||kind==="full",M=true;
+return `<svg width="300" height="150" viewBox="0 0 300 150" role="img" aria-label="${join} diagram">
+<circle cx="115" cy="70" r="58" fill="${L?"#3ec6a7":"none"}" fill-opacity=".55" stroke="#a7b4c8"/>
+<circle cx="185" cy="70" r="58" fill="${R?"#f2a900":"none"}" fill-opacity=".55" stroke="#a7b4c8"/>
+<path d="M150 22 A58 58 0 0 1 150 118 A58 58 0 0 1 150 22" fill="#ffe08a" fill-opacity=".85"/>
+<text x="80" y="75" fill="#eef3fa" font-size="13">customers</text><text x="195" y="75" fill="#eef3fa" font-size="13">orders</text></svg>`}
+function drawJoin(){$("joinBtns").innerHTML=Object.keys(JOINS).map(j=>`<button class="chip" data-j="${j}" aria-pressed="${j===join}">${j}</button>`).join("");
+const[t,sql,kind]=JOINS[join];$("venn").innerHTML=venn(kind);$("joinText").textContent=t;$("joinSql").textContent=sql}
+$("joinBtns").onclick=e=>{const b=e.target.closest("[data-j]");if(b){join=b.dataset.j;drawJoin()}};drawJoin();
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$(msg).textContent="Copied ✓"}catch(e){$(msg).textContent="Select and copy manually"}}
+$("copyJoin").onclick=()=>copy($("joinSql").textContent,"copyMsg");
+
+const EX=[["All rows, one filter","SELECT * FROM orders WHERE total > 50;"],
+["First 5 biggest orders","SELECT id, total FROM orders ORDER BY total DESC LIMIT 5;"],
+["Count orders per city","SELECT customers.city, COUNT(*) AS orders_count\nFROM orders JOIN customers ON orders.customer_id = customers.id\nGROUP BY customers.city;"],
+["Sales total per product","SELECT product, SUM(total) AS sales FROM orders GROUP BY product ORDER BY sales DESC;"],
+["Customers with no orders yet","SELECT customers.name FROM customers\nLEFT JOIN orders ON orders.customer_id = customers.id\nWHERE orders.id IS NULL;"],
+["Big-order label with CASE","SELECT id, total, CASE WHEN total > 100 THEN 'big' ELSE 'regular' END AS size FROM orders;"]];
+$("examples").innerHTML=EX.map((e,i)=>`<article><b>${esc(e[0])}</b><pre>${esc(e[1])}</pre><button data-ex="${i}">Try it in practice ↓</button></article>`).join("");
+$("examples").onclick=e=>{const b=e.target.closest("[data-ex]");if(b){$("sql").value=EX[b.dataset.ex][1];run();$("sql").scrollIntoView({behavior:"smooth"})}};
+
+const DB={
+customers:[{id:1,name:"Ana",city:"Valdosta"},{id:2,name:"Ben",city:"Tifton"},{id:3,name:"Cora",city:"Valdosta"},{id:4,name:"Dan",city:"Thomasville"},{id:5,name:"Eve",city:"Tifton"}],
+orders:[{id:101,customer_id:1,product:"Hoodie",total:49.99},{id:102,customer_id:1,product:"Mug",total:22.99},{id:103,customer_id:2,product:"Hoodie",total:49.99},{id:104,customer_id:3,product:"Poster",total:9.99},{id:105,customer_id:3,product:"Hoodie",total:119.98},{id:106,customer_id:9,product:"Mug",total:22.99}],
+products:[{id:1,name:"Hoodie",price:49.99},{id:2,name:"Mug",price:22.99},{id:3,name:"Poster",price:9.99}]};
+$("tables").innerHTML=Object.entries(DB).map(([n,rows])=>`<article><b>${n}</b><table><tr>${Object.keys(rows[0]).map(k=>`<th>${k}</th>`).join("")}</tr>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table></article>`).join("");
+const STARTERS=["SELECT * FROM customers;","SELECT city, COUNT(*) AS people FROM customers GROUP BY city;","SELECT customers.name, orders.total FROM customers JOIN orders ON orders.customer_id = customers.id ORDER BY orders.total DESC;"];
+$("starters").innerHTML=STARTERS.map((s,i)=>`<button class="chip" data-s="${i}">Starter ${i+1}</button>`).join("");
+$("starters").onclick=e=>{const b=e.target.closest("[data-s]");if(b){$("sql").value=STARTERS[b.dataset.s];run()}};
+
+/* Tiny in-browser SQL engine: SELECT..FROM..[LEFT|INNER] JOIN..WHERE..GROUP BY..HAVING..ORDER BY..LIMIT */
+function tokenize(s){return s.match(/'[^']*'|>=|<=|<>|!=|[(),.*=<>]|[A-Za-z_][\w.]*|\d+\.?\d*/g)||[]}
+function runQuery(sql){
+ const t=tokenize(sql.replace(/;+\s*$/,""));let p=0;const peek=()=>t[p],next=()=>t[p++];
+ const kw=w=>peek()&&peek().toUpperCase()===w;const eat=w=>{if(kw(w)){p++;return true}return false};
+ if(!eat("SELECT"))throw new Error("Practice runs SELECT queries. Start with SELECT.");
+ let distinct=eat("DISTINCT");const cols=[];
+ while(true){let expr="";let depth=0;const parts=[];
+  while(peek()&&!(depth===0&&(peek()===","||kw("FROM")))){if(peek()==="(")depth++;if(peek()===")")depth--;parts.push(next())}
+  expr=parts.join(" ");let alias=null;const m=expr.match(/^(.*?)\s+AS\s+(\w+)$/i);if(m){expr=m[1];alias=m[2]}
+  cols.push({expr:expr.trim(),alias});if(peek()===","){p++;continue}break}
+ if(!eat("FROM"))throw new Error("Missing FROM table.");
+ const t1=next().toLowerCase();if(!DB[t1])throw new Error("Unknown table: "+t1);
+ let rows=DB[t1].map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[t1+"."+k,v])));
+ let joinType=null;
+ if(kw("LEFT")||kw("INNER")||kw("JOIN")){joinType=eat("LEFT")?"LEFT":(eat("INNER"),"INNER");eat("JOIN");
+  const t2=next().toLowerCase();if(!DB[t2])throw new Error("Unknown table: "+t2);
+  if(!eat("ON"))throw new Error("JOIN needs ON left = right.");
+  const a=next();if(next()!=="=")throw new Error("ON needs =");const b=next();
+  const out=[];for(const r of rows){let matched=false;
+   for(const r2 of DB[t2]){const cand={...r,...Object.fromEntries(Object.entries(r2).map(([k,v])=>[t2+"."+k,v]))};
+    if(val(cand,a)===val(cand,b)){out.push(cand);matched=true}}
+   if(!matched&&joinType==="LEFT"){const empty={...r};Object.keys(DB[t2][0]).forEach(k=>empty[t2+"."+k]=null);out.push(empty)}}
+  rows=out}
+ function val(row,ref){if(ref in row)return row[ref];const hit=Object.keys(row).find(k=>k.endsWith("."+ref));return hit?row[hit]:undefined}
+ function lit(x){if(x===undefined)return undefined;if(x.startsWith("'"))return x.slice(1,-1);if(/^\d/.test(x))return parseFloat(x);return x}
+ function cond(row){ // OR of ANDs of comparisons
+  let orParts=[[]];let depth=0;const start=p;
+  // collect until GROUP/ORDER/LIMIT/HAVING/end at depth 0
+  const toks=[];while(peek()&&!(depth===0&&(kw("GROUP")||kw("ORDER")||kw("LIMIT")||kw("HAVING")))){if(peek()==="(")depth++;if(peek()===")")depth--;toks.push(next())}
+  let i=0;const pk=()=>toks[i];
+  function atom(){if(pk()==="("){i++;const v=orExpr();i++;return v}
+   const left=toks[i++];if(pk()&&pk().toUpperCase()==="IS"){i++;const not=pk()&&pk().toUpperCase()==="NOT";if(not)i++;i++;const v=val(row,left);return not?v!=null:v==null}
+   if(pk()&&pk().toUpperCase()==="LIKE"){i++;const pat=lit(toks[i++]).replace(/%/g,".*");return new RegExp("^"+pat+"$","i").test(String(val(row,left)??""))}
+   if(pk()&&pk().toUpperCase()==="IN"){i+=2;const list=[];while(pk()&&pk()!==")"){if(pk()!==",")list.push(lit(pk()));i++}i++;return list.includes(val(row,left))}
+   const op=toks[i++];const right=lit(toks[i++]);const lv=val(row,left);
+   const rv=(typeof right==="string"&&val(row,right)!==undefined)?val(row,right):right;
+   switch(op){case"=":return lv===rv;case"<>":case"!=":return lv!==rv;case">":return lv>rv;case"<":return lv<rv;case">=":return lv>=rv;case"<=":return lv<=rv;default:throw new Error("Bad operator "+op)}}
+  function andExpr(){let v=atom();while(pk()&&pk().toUpperCase()==="AND"){i++;v=atom()&&v}return v}
+  function orExpr(){let v=andExpr();while(pk()&&pk().toUpperCase()==="OR"){i++;v=andExpr()||v}return v}
+  return orExpr()}
+ if(eat("WHERE")){const save=p;rows=rows.filter(r=>{p=save;return cond(r)});/* p now past cond */}
+ let groupBy=null;if(eat("GROUP")){eat("BY");groupBy=next()}
+ let havingToks=null;
+ if(kw("HAVING")){p++;havingToks=[];let d=0;while(peek()&&!(d===0&&(kw("ORDER")||kw("LIMIT")))){if(peek()==="(")d++;if(peek()===")")d--;havingToks.push(next())}}
+ let orderBy=null,desc=false;if(eat("ORDER")){eat("BY");orderBy=next();desc=eat("DESC");eat("ASC")}
+ let limit=null;if(eat("LIMIT"))limit=parseInt(next(),10);
+ function agg(expr,group){const m=expr.match(/^(COUNT|SUM|AVG|MAX|MIN)\s*\(\s*([^)]*)\)$/i);if(!m)return undefined;
+  const fn=m[1].toUpperCase(),arg=m[2].trim();
+  const vals=group.map(r=>arg==="*"?1:val(r,arg)).filter(v=>v!=null);
+  if(fn==="COUNT")return arg==="*"?group.length:vals.length;
+  if(!vals.length)return null;const nums=vals.map(Number);
+  return fn==="SUM"?+nums.reduce((a,b)=>a+b,0).toFixed(2):fn==="AVG"?+(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2):fn==="MAX"?Math.max(...nums):Math.min(...nums)}
+ function evalCol(c,row,group){
+  if(c.expr==="*")return null;
+  const a=agg(c.expr,group||[row]);if(a!==undefined)return a;
+  const cm=c.expr.match(/^CASE\s+WHEN\s+(\S+)\s*(>=|<=|<>|!=|=|>|<)\s*(\S+)\s+THEN\s+('[^']*'|\S+)\s+ELSE\s+('[^']*'|\S+)\s+END$/i);
+  if(cm){const lv=val(row,cm[1]),rv=lit(cm[3]);const ok={"=":lv===rv,">":lv>rv,"<":lv<rv,">=":lv>=rv,"<=":lv<=rv,"<>":lv!==rv,"!=":lv!==rv}[cm[2]];return lit(ok?cm[4]:cm[5])}
+  const v=val(row,c.expr);if(v===undefined)throw new Error("Unknown column: "+c.expr);return v}
+ let out=[];
+ const star=cols.length===1&&cols[0].expr==="*";
+ if(groupBy){const groups=new Map();for(const r of rows){const k=String(val(r,groupBy));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  for(const g of groups.values()){const rec={};for(const c of cols)rec[c.alias||c.expr]=evalCol(c,g[0],g);out.push(rec)}}
+ else if(cols.some(c=>agg(c.expr,rows)!==undefined)){const rec={};for(const c of cols)rec[c.alias||c.expr]=evalCol(c,rows[0]||{},rows);out=[rec]}
+ else{for(const r of rows){if(star){const rec={};for(const[k,v]of Object.entries(r))rec[k.split(".")[1]]=v;out.push(rec)}
+   else{const rec={};for(const c of cols)rec[c.alias||c.expr.split(".").pop()]=evalCol(c,r);out.push(rec)}}}
+ if(havingToks){ // HAVING alias/agg op number, evaluated on output rows
+  out=out.filter(rec=>{const s=havingToks.join(" ");const m=s.match(/^(\S+)\s*(>=|<=|<>|!=|=|>|<)\s*([\d.]+)$/);if(!m)return true;
+   const lv=rec[m[1]]!==undefined?rec[m[1]]:Object.values(rec)[0];const rv=parseFloat(m[3]);
+   return {"=":lv===rv,">":lv>rv,"<":lv<rv,">=":lv>=rv,"<=":lv<=rv,"<>":lv!==rv,"!=":lv!==rv}[m[2]]})}
+ if(distinct){const seen=new Set();out=out.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true})}
+ if(orderBy){const key=orderBy.split(".").pop();out.sort((a,b)=>{const x=a[key]??a[orderBy],y=b[key]??b[orderBy];return (x<y?-1:x>y?1:0)*(desc?-1:1)})}
+ if(limit!=null)out=out.slice(0,limit);
+ return out}
+function show(rows){if(!rows.length)return '<p class="small">0 rows — the query ran, nothing matched.</p>';
+ const ks=Object.keys(rows[0]);return `<p class="small">${rows.length} row(s)</p><table><tr>${ks.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${ks.map(k=>`<td>${r[k]==null?"<i>empty</i>":esc(String(r[k]))}</td>`).join("")}</tr>`).join("")}</table>`}
+function run(){try{$("result").innerHTML=show(runQuery($("sql").value));$("runMsg").textContent="Ran ✓"}catch(e){$("result").innerHTML="";$("runMsg").textContent="⚠ "+e.message}}
+$("run").onclick=run;$("copySql").onclick=()=>copy($("sql").value,"runMsg");run();
+
+function fillCols(){const cols=Object.keys(DB[$("bTable").value][0]);
+ $("bCol").innerHTML=cols.map(c=>`<option>${c}</option>`).join("");
+ $("bSort").innerHTML='<option value="">no sort</option>'+cols.map(c=>`<option value="${c}">sort by ${c}</option>`).join("");build()}
+function build(){const t=$("bTable").value,c=$("bCol").value,op=$("bOp").value,v=$("bVal").value.trim(),s=$("bSort").value;
+ let q=`SELECT * FROM ${t}`;
+ if(op&&v)q+=` WHERE ${c} ${op} ${isNaN(v)?`'${v}'`:v}`;
+ if(s)q+=` ORDER BY ${s}`;$("built").textContent=q+";"}
+["bTable"].forEach(id=>$(id).onchange=fillCols);["bCol","bOp","bSort"].forEach(id=>$(id).onchange=build);$("bVal").oninput=build;fillCols();
+$("runBuilt").onclick=()=>{$("sql").value=$("built").textContent;run();$("result").scrollIntoView({behavior:"smooth"})};
+
+const ORDER=[["FROM + JOIN","Find the tables and match rows together."],["WHERE","Throw away rows that fail the test."],["GROUP BY","Roll rows into groups."],["HAVING","Throw away groups that fail the test."],["SELECT","Pick and name the columns you see."],["ORDER BY","Sort what is left."],["LIMIT","Keep only the first few."]];
+$("order").innerHTML=ORDER.map((o,i)=>`<div class="step"><span class="num">${i+1}</span><span><span class="kw">${o[0]}</span> — ${o[1]}</span></div>`).join("");
+</script></body></html>
