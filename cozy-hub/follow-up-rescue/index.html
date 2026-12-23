@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow-Up Rescue — Free AI Command Center Tool</title><meta name="description" content="Track silent estimates and leads, draft human-approved follow-ups, copy or text/email."><style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0b1220;color:#eef2ff}main{max-width:960px;margin:auto;padding:24px}h1{font-size:2rem}.card{background:#151f36;border:1px solid #2a3a5f;border-radius:16px;padding:20px;margin:18px 0}input,textarea,select{width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #3a4d7a;background:#0e1730;color:#fff;box-sizing:border-box}button,.btn{display:inline-block;background:#f5c542;color:#111;border:0;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0;text-decoration:none}button.alt{background:#2a3a5f;color:#fff}pre{white-space:pre-wrap;background:#0e1730;padding:14px;border-radius:10px;min-height:50px}a{color:#f5c542}.small{color:#b9c4e2;font-size:.92rem}.row{border:1px solid #2a3a5f;border-radius:12px;padding:14px;margin:10px 0}.hot{border-color:#e5534b}.warm{border-color:#f5c542}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}</style></head><body><main><h1>🚑 Follow-Up Rescue</h1><p><strong>Estimates and leads die of silence.</strong> Track who is waiting, see days silent, and draft a kind follow-up — <strong>you approve and send it yourself</strong>. Aria drafts, Greeter welcomes replies, you decide.</p>
+<section class="card"><h2>Add a lead / estimate</h2>
+<label>Customer name<input id="name" placeholder="e.g. Mrs. Johnson"></label>
+<label>What they asked for<input id="job" placeholder="e.g. roof repair estimate $2,400"></label>
+<label>Phone (for text link)<input id="phone" placeholder="2295550123"></label>
+<label>Email<input id="email" placeholder="name@example.com"></label>
+<label>Date last contacted<input id="last" type="date"></label>
+<label>Your name / business<input id="biz" placeholder="e.g. Ting — ARTISY"></label>
+<button onclick="add()">Add to rescue list</button></section>
+<section class="card"><h2>Rescue list (saved in your browser)</h2><div id="list"></div>
+<button class="alt" onclick="backup(KEY)">Export backup</button></section><section class="card"><h2>Your AI team, human in charge</h2>
+<p><strong>Aria</strong> answers and drafts. <strong>Greeter</strong> welcomes and onboards. <strong>Tally</strong> watches the numbers. <strong>Librarian</strong> keeps records straight. Humans decide money, promises and publishing — every message here is a draft you approve before sending.</p>
+<p>Similar separate tools can run about <strong>$309/month</strong>. AI Command Center Complete is <strong>$197 once</strong>. Affiliates earn <strong>70%</strong> on Gumroad/Whop. No income promises — just tools that help you follow through.</p>
+<p><a class="btn" href="https://tlott12.gumroad.com/l/qdltaz">AI Command Center $197 once</a> <a class="btn alt" href="/cozy-hub/aicc-champion/">All champion tools</a></p></section>
+<section class="card"><h2>Start free by email</h2><p>Free means signing up — email only, no card. Business list only, separate from our Etsy/coloring list.</p>
+<p><a href="https://sendfox.com/form/3onlnv/10ykgv">👉 Free Business kit signup (SendFox)</a> · <a href="https://whop.com/tlott12/ai-command-center-school-free-ai-lessons-for-working-people/">Free AI school on Whop</a></p>
+<p class="small">Like · Share · Save · Follow · #ad — this is our own shop. Data you type stays in your browser (localStorage), not on our server. Export a backup below.</p></section></main>
+<script>const $=id=>document.getElementById(id);const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t);alert('Copied — review before sending. You approve every send.')}
+function daysBetween(d){if(!d)return null;const a=new Date(d+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.round((b-a)/864e5)}
+function backup(key){const b=new Blob([localStorage.getItem(key)||'[]'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=key+'-backup.json';a.click()}
+const KEY='followUpRescueV1';let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function add(){if(!$('name').value.trim())return alert('Add a name');items.push({name:$('name').value,job:$('job').value,phone:$('phone').value.replace(/[^0-9+]/g,''),email:$('email').value,last:$('last').value||new Date().toISOString().slice(0,10),biz:$('biz').value,status:'waiting'});save()}
+function draft(i,tone){const x=items[i],d=daysBetween(x.last);const open=tone==='gentle'?'Just checking in':tone==='value'?'One helpful note':'Closing the loop';
+return `Hi ${x.name}, ${open.toLowerCase()} on ${x.job||'your request'}. ${d>6?'Sorry for the quiet — I did not want you left waiting. ':''}Would you like me to hold a spot, adjust the estimate, or close this out for now? Either answer helps. — ${x.biz||'Thanks'}`}
+function render(){const el=$('list');if(!items.length){el.innerHTML='<p class=small>No leads yet. Add your oldest silent estimate first.</p>';return}
+el.innerHTML=items.map((x,i)=>{const d=daysBetween(x.last);const cls=d>=7?'hot':d>=3?'warm':'';const msg=draft(i,'gentle');
+return `<div class="row ${cls}"><strong>${esc(x.name)}</strong> — ${esc(x.job)}<br><span class=small>${d} day(s) silent · last ${esc(x.last)} · ${esc(x.status)}</span><pre>${esc(msg)}</pre>
+<button onclick="copyText(draft(${i},'gentle'))">Copy gentle</button><button onclick="copyText(draft(${i},'value'))">Copy helpful</button><button onclick="copyText(draft(${i},'close'))">Copy close-loop</button>
+${x.phone?`<a class="btn" href="sms:${esc(x.phone)}?&body=${encodeURIComponent(msg)}">Text draft</a>`:''}
+${x.email?`<a class="btn" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Checking in')}&body=${encodeURIComponent(msg)}">Email draft</a>`:''}
+<button class="alt" onclick="items[${i}].last=new Date().toISOString().slice(0,10);items[${i}].status='contacted today';save()">Mark contacted</button>
+<button class="alt" onclick="if(confirm('Remove?')){items.splice(${i},1);save()}">Remove</button></div>`}).join('')}
+render();</script></body></html>
