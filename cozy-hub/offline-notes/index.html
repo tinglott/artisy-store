@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Notes — AI Operating System | ARTISY</title>
+<meta name="description" content="Free offline-first notes for the AI Operating System. Your notes live in your own browser, work without internet after first load, and export to plain Markdown anytime. No account, no card.">
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--panel2:#1e2740;--ink:#eef2fb;--muted:#9fb0cc;--accent:#f2b544;--accent2:#4cc2a8;--danger:#e26d6d;--line:#2a3552}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+  header{padding:22px 20px 10px;max-width:1180px;margin:0 auto}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--accent);font-family:Arial,sans-serif}
+  h1{margin:6px 0 4px;font-size:34px}
+  .sub{color:var(--muted);max-width:760px;line-height:1.5;margin:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;font-family:Arial,sans-serif;font-size:13px}
+  .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px}
+  .badge b{color:var(--accent2)}
+  #netStatus.off{color:var(--accent)}
+  main{max-width:1180px;margin:0 auto;padding:14px 20px 30px;display:grid;grid-template-columns:320px 1fr;gap:16px}
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  button{font-family:Arial,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 12px;font-size:14px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:bold}
+  button.danger{color:var(--danger)}
+  input,textarea,select{width:100%;background:#0c111d;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:15px;font-family:inherit}
+  textarea{line-height:1.55;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .filters button.on{background:var(--accent2);color:#06231c;border-color:var(--accent2);font-weight:bold}
+  #noteList{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+  .noteItem{text-align:left;width:100%;padding:10px 12px;border-left:5px solid var(--line)}
+  .noteItem.sel{border-color:var(--accent);background:#232f4f}
+  .noteItem .t{font-weight:bold;font-size:15px}
+  .noteItem .m{color:var(--muted);font-size:12px;font-family:Arial,sans-serif;margin-top:3px}
+  .noteItem .p{color:var(--muted);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #titleInput{font-size:22px;font-weight:bold;border:none;background:transparent;padding:4px 2px}
+  #titleInput:focus{outline:1px solid var(--line)}
+  #bodyInput{min-height:340px;font-family:'Courier New',monospace;font-size:15px}
+  #preview{min-height:340px;line-height:1.6;padding:6px 4px;display:none}
+  #preview h1,#preview h2,#preview h3{margin:.6em 0 .3em}
+  #preview code{background:#0c111d;padding:1px 5px;border-radius:5px}
+  #preview blockquote{border-left:3px solid var(--accent);margin-left:0;padding-left:12px;color:var(--muted)}
+  .meta{color:var(--muted);font-size:13px;font-family:Arial,sans-serif}
+  .honest{max-width:1180px;margin:0 auto;padding:0 20px 8px;color:var(--muted);line-height:1.6}
+  footer{max-width:1180px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:14px;line-height:1.7}
+  a{color:var(--accent)}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">AI Operating System · Free Tool</div>
+  <h1>Offline Notes</h1>
+  <p class="sub">Your notes don't need somebody else's cloud. Write here, and your words stay in <b>your own browser on your own device</b> — no account, no login, no card. Export everything to plain Markdown whenever you want. That export is your exit door: your notes are never locked in.</p>
+  <div class="badges">
+    <span class="badge"><b>Free</b> · no card</span>
+    <span class="badge">Works <b>offline</b> after first load</span>
+    <span class="badge">Notes <b>never leave this device</b></span>
+    <span class="badge" id="netStatus">● Online</span>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-label="Your notes">
+    <div class="row">
+      <button class="primary" id="newBtn">+ New note</button>
+      <button id="exportAllBtn" title="Download every note as one Markdown file">Export all (.md)</button>
+      <button id="backupBtn" title="Download a full backup you can re-import">Backup</button>
+      <button id="importBtn">Import</button>
+      <input type="file" id="importFile" accept=".md,.txt,.json" multiple hidden>
+    </div>
+    <div style="margin-top:12px"><input id="searchInput" type="search" placeholder="Search title, text, or tag…"></div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">All</button>
+      <button data-f="pinned">★ Pinned</button>
+      <button data-f="archived">Archived</button>
+      <button data-f="trash">Trash</button>
+    </div>
+    <div id="noteList"></div>
+    <p class="meta" id="countMeta"></p>
+  </section>
+
+  <section class="card" aria-label="Editor">
+    <div id="editorWrap">
+      <input id="titleInput" placeholder="Note title">
+      <div class="row" style="margin:8px 0">
+        <button id="pinBtn">★ Pin</button>
+        <button id="previewBtn">Preview</button>
+        <button id="exportOneBtn">Export this note (.md)</button>
+        <button id="dupBtn">Duplicate</button>
+        <button id="archiveBtn">Archive</button>
+        <button id="trashBtn" class="danger">Move to trash</button>
+      </div>
+      <textarea id="bodyInput" placeholder="Write here. Markdown works: # heading, **bold**, - list, - [ ] checklist, &gt; quote"></textarea>
+      <div id="preview"></div>
+      <div style="margin-top:10px"><input id="tagsInput" placeholder="Tags, separated by commas — e.g. business, ideas, family"></div>
+      <p class="meta" id="saveMeta">Saved on this device.</p>
+    </div>
+    <div id="noNote" class="empty" style="display:none">Pick a note on the left, or tap <b>+ New note</b> to start one.</div>
+  </section>
+</main>
+
+<div class="honest">
+  <p><b>Plain and honest:</b> this is a simple, private notebook — not a sync service. Notes live in this browser's storage on this device only, so they do <b>not</b> follow you to another phone or computer by themselves, and clearing browser data can erase them. Use <b>Export all</b> or <b>Backup</b> regularly and keep that file somewhere safe; <b>Import</b> brings it back. Never put patient names or private medical details in any notes app.</p>
+</div>
+
+<footer>
+  <p>More free tools: <a href="../">Cozy Hub</a> · <a href="../home-income-lab/">Home Income Lab (AI Operating System)</a></p>
+  <p>Want new free tools by email? Free means signing up with your email — no money, no card: <a href="https://sendfox.com/form/3onlnv/10ykgv" rel="noopener">join the free list</a>.</p>
+  <p>#ad · Built by Ting Lott, RN (17 years), ARTISY / T. Lott Creative, with AI assistance. No income promises — just tools that help.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "aios-offline-notes-v1";
+  var notes = load();
+  var selectedId = null;
+  var filter = "all";
+  var query = "";
+  var previewOn = false;
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function now(){ return new Date().toISOString(); }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var arr = JSON.parse(raw); if(Array.isArray(arr)) return arr; }
+    }catch(e){}
+    var seed = [{
+      id: uid(),
+      title: "Welcome — your notes live here",
+      body: "# Welcome\n\nThis notebook works **offline** and keeps your words on **this device only**.\n\n- [ ] Write your first note\n- [ ] Pin the important ones with ★\n- [ ] Tap **Export all (.md)** so you always own a copy\n\n> Your notes are yours. The Markdown export is your exit door — no lock-in, ever.\n\n— Ting Lott, RN · AI Operating System",
+      tags: ["welcome"],
+      pinned: true, archived: false, trashed: false,
+      created: now(), updated: now()
+    }];
+    try{ localStorage.setItem(KEY, JSON.stringify(seed)); }catch(e){}
+    return seed;
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(notes));
+      el("saveMeta").textContent = "Saved on this device · " + new Date().toLocaleTimeString();
+    }catch(e){
+      el("saveMeta").textContent = "Could not save — browser storage may be full. Export your notes now.";
+    }
+  }
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function current(){ for(var i=0;i<notes.length;i++){ if(notes[i].id===selectedId) return notes[i]; } return null; }
+
+  function visible(){
+    var q = query.trim().toLowerCase();
+    return notes.filter(function(n){
+      if(filter==="all" && (n.archived || n.trashed)) return false;
+      if(filter==="pinned" && (!n.pinned || n.trashed)) return false;
+      if(filter==="archived" && (!n.archived || n.trashed)) return false;
+      if(filter==="trash" && !n.trashed) return false;
+      if(q){
+        var hay = (n.title+" "+n.body+" "+(n.tags||[]).join(" ")).toLowerCase();
+        if(hay.indexOf(q)===-1) return false;
+      }
+      return true;
+    }).sort(function(a,b){
+      if(!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+      return String(b.updated).localeCompare(String(a.updated));
+    });
+  }
+
+  function renderList(){
+    var list = visible();
+    var box = el("noteList");
+    box.innerHTML = "";
+    if(!list.length){
+      box.innerHTML = '<div class="empty">No notes here yet.</div>';
+    }
+    list.forEach(function(n){
+      var b = document.createElement("button");
+      b.className = "noteItem" + (n.id===selectedId ? " sel" : "");
+      var preview = (n.body||"").replace(/[#>*`\-]/g," ").replace(/\s+/g," ").trim().slice(0,90);
+      b.innerHTML = '<div class="t">'+(n.pinned?"★ ":"")+esc(n.title||"Untitled")+'</div>'+
+        '<div class="p">'+esc(preview)+'</div>'+
+        '<div class="m">'+esc(new Date(n.updated).toLocaleDateString())+
+        ((n.tags&&n.tags.length)?" · "+esc(n.tags.join(", ")):"")+'</div>';
+      b.onclick = function(){ select(n.id); };
+      box.appendChild(b);
+    });
+    var active = notes.filter(function(n){ return !n.trashed; }).length;
+    el("countMeta").textContent = active + " note" + (active===1?"":"s") + " on this device.";
+  }
+
+  function select(id){
+    selectedId = id;
+    var n = current();
+    el("editorWrap").style.display = n ? "" : "none";
+    el("noNote").style.display = n ? "none" : "";
+    if(n){
+      el("titleInput").value = n.title || "";
+      el("bodyInput").value = n.body || "";
+      el("tagsInput").value = (n.tags||[]).join(", ");
+      el("pinBtn").textContent = n.pinned ? "★ Pinned" : "☆ Pin";
+      el("archiveBtn").textContent = n.archived ? "Unarchive" : "Archive";
+      el("trashBtn").textContent = n.trashed ? "Delete forever" : "Move to trash";
+      if(previewOn) renderPreview();
+      updateMeta(n);
+    }
+    renderList();
+  }
+
+  function updateMeta(n){
+    var words = (n.body||"").trim() ? (n.body||"").trim().split(/\s+/).length : 0;
+    el("saveMeta").textContent = words + " words · updated " + new Date(n.updated).toLocaleString() + " · saved on this device";
+  }
+
+  var saveTimer = null;
+  function edited(){
+    var n = current(); if(!n) return;
+    n.title = el("titleInput").value;
+    n.body = el("bodyInput").value;
+    n.tags = el("tagsInput").value.split(",").map(function(t){ return t.trim(); }).filter(Boolean);
+    n.updated = now();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ save(); renderList(); updateMeta(n); if(previewOn) renderPreview(); }, 350);
+  }
+  ["titleInput","bodyInput","tagsInput"].forEach(function(id){
+    el(id).addEventListener("input", edited);
+  });
+
+  el("newBtn").onclick = function(){
+    var n = {id:uid(), title:"", body:"", tags:[], pinned:false, archived:false, trashed:false, created:now(), updated:now()};
+    notes.unshift(n); filter = "all"; syncFilters(); save(); select(n.id);
+    el("titleInput").focus();
+  };
+  el("pinBtn").onclick = function(){ var n=current(); if(!n) return; n.pinned=!n.pinned; n.updated=now(); save(); select(n.id); };
+  el("archiveBtn").onclick = function(){ var n=current(); if(!n) return; n.archived=!n.archived; n.updated=now(); save(); select(n.id); };
+  el("dupBtn").onclick = function(){
+    var n=current(); if(!n) return;
+    var c = JSON.parse(JSON.stringify(n));
+    c.id = uid(); c.title = (c.title||"Untitled") + " (copy)"; c.created = now(); c.updated = now(); c.trashed = false;
+    notes.unshift(c); save(); select(c.id);
+  };
+  el("trashBtn").onclick = function(){
+    var n=current(); if(!n) return;
+    if(n.trashed){
+      if(!confirm("Delete this note forever? This cannot be undone.")) return;
+      notes = notes.filter(function(x){ return x.id!==n.id; });
+      save(); select(visible().length ? visible()[0].id : null);
+    }else{
+      n.trashed = true; n.updated = now(); save();
+      var rest = visible().filter(function(x){ return x.id!==n.id; });
+      select(rest.length ? rest[0].id : null);
+    }
+  };
+
+  function syncFilters(){
+    var btns = el("filters").querySelectorAll("button");
+    btns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-f")===filter); });
+  }
+  el("filters").addEventListener("click", function(e){
+    var f = e.target.getAttribute && e.target.getAttribute("data-f");
+    if(!f) return;
+    filter = f; syncFilters(); renderList();
+  });
+  el("searchInput").addEventListener("input", function(){ query = this.value; renderList(); });
+
+  /* --- Markdown preview (small original renderer; HTML escaped first) --- */
+  function md(src){
+    var lines = esc(src).split("\n"), out = [], inList = false;
+    function inline(s){
+      return s
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+    }
+    lines.forEach(function(line){
+      var m;
+      if((m = line.match(/^(#{1,3})\s+(.*)$/))){
+        if(inList){ out.push("</ul>"); inList=false; }
+        var lvl = m[1].length;
+        out.push("<h"+lvl+">"+inline(m[2])+"</h"+lvl+">");
+      }else if((m = line.match(/^\s*-\s+\[( |x|X)\]\s+(.*)$/))){
+        if(!inList){ out.push("<ul>"); inList=true; }
+        out.push('<li><input type="checkbox" disabled'+(m[1].toLowerCase()==="x"?" checked":"")+'> '+inline(m[2])+"</li>");
+      }else if((m = line.match(/^\s*[-*]\s+(.*)$/))){
+        if(!inList){ out.push("<ul>"); inList=true; }
+        out.push("<li>"+inline(m[1])+"</li>");
+      }else if((m = line.match(/^&gt;\s?(.*)$/))){
+        if(inList){ out.push("</ul>"); inList=false; }
+        out.push("<blockquote>"+inline(m[1])+"</blockquote>");
+      }else if(line.trim()===""){
+        if(inList){ out.push("</ul>"); inList=false; }
+      }else{
+        if(inList){ out.push("</ul>"); inList=false; }
+        out.push("<p>"+inline(line)+"</p>");
+      }
+    });
+    if(inList) out.push("</ul>");
+    return out.join("\n");
+  }
+  function renderPreview(){ var n=current(); if(n) el("preview").innerHTML = md(n.body||""); }
+  el("previewBtn").onclick = function(){
+    previewOn = !previewOn;
+    el("preview").style.display = previewOn ? "block" : "none";
+    el("bodyInput").style.display = previewOn ? "none" : "";
+    this.textContent = previewOn ? "Edit" : "Preview";
+    if(previewOn) renderPreview();
+  };
+
+  /* --- Export / import: the exit door --- */
+  function download(name, text, type){
+    var blob = new Blob([text], {type: type || "text/markdown"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function slug(s){ return (s||"untitled").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60) || "untitled"; }
+  function noteMd(n){
+    var head = "# " + (n.title||"Untitled") + "\n\n";
+    if(n.tags && n.tags.length) head += "Tags: " + n.tags.join(", ") + "\n\n";
+    return head + (n.body||"") + "\n";
+  }
+  el("exportOneBtn").onclick = function(){ var n=current(); if(n) download(slug(n.title)+".md", noteMd(n)); };
+  el("exportAllBtn").onclick = function(){
+    var live = notes.filter(function(n){ return !n.trashed; });
+    if(!live.length){ alert("No notes to export yet."); return; }
+    download("offline-notes-export.md", live.map(noteMd).join("\n---\n\n"));
+  };
+  el("backupBtn").onclick = function(){
+    download("offline-notes-backup.json", JSON.stringify(notes, null, 2), "application/json");
+  };
+  el("importBtn").onclick = function(){ el("importFile").click(); };
+  el("importFile").addEventListener("change", function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    var done = 0, added = 0;
+    files.forEach(function(file){
+      var reader = new FileReader();
+      reader.onload = function(){
+        try{
+          var text = String(reader.result || "");
+          if(/\.json$/i.test(file.name)){
+            var arr = JSON.parse(text);
+            if(Array.isArray(arr)){
+              arr.forEach(function(n){
+                if(n && typeof n.body === "string"){
+                  notes.unshift({id:uid(), title:n.title||"Imported note", body:n.body,
+                    tags:Array.isArray(n.tags)?n.tags:[], pinned:!!n.pinned,
+                    archived:false, trashed:false, created:now(), updated:now()});
+                  added++;
+                }
+              });
+            }
+          }else{
+            var title = file.name.replace(/\.(md|txt)$/i,"").replace(/[-_]+/g," ");
+            var m = text.match(/^#\s+(.+)$/m);
+            if(m) title = m[1].trim();
+            notes.unshift({id:uid(), title:title, body:text, tags:["imported"],
+              pinned:false, archived:false, trashed:false, created:now(), updated:now()});
+            added++;
+          }
+        }catch(e){}
+        if(++done === files.length){
+          save(); filter = "all"; syncFilters();
+          select(notes.length ? notes[0].id : null);
+          alert("Imported " + added + " note" + (added===1?"":"s") + ".");
+        }
+      };
+      reader.readAsText(file);
+    });
+    this.value = "";
+  });
+
+  /* --- Offline status + service worker (true offline after first load) --- */
+  function net(){
+    var s = el("netStatus");
+    if(navigator.onLine){ s.textContent = "● Online"; s.classList.remove("off"); }
+    else{ s.textContent = "● Offline — notes still work"; s.classList.add("off"); }
+  }
+  window.addEventListener("online", net);
+  window.addEventListener("offline", net);
+  net();
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+
+  var first = visible();
+  select(first.length ? first[0].id : null);
+})();
+</script>
+</body>
+</html>
