@@ -60,7 +60,7 @@ NAV = """<nav>
   </div>
   <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
     <a href="https://shop.artistrystore.com/store.html" class="nav-cta">Shop Now</a>
-    <a href="https://www.etsy.com/shop/ArtistrydGifts" target="_blank" rel="noopener" class="nav-cta" style="background:linear-gradient(135deg,#F1641E,#d35400);">🛍️ Etsy Shop</a>
+    <a href="https://artistrydgifts.etsy.com" target="_blank" rel="noopener" class="nav-cta" style="background:linear-gradient(135deg,#F1641E,#d35400);">🛍️ Etsy Shop</a>
   </div>
 </nav>"""
 
@@ -144,7 +144,7 @@ html = f"""<!DOCTYPE html>
 </main>
 <footer style="background:var(--dark);color:#fff;text-align:center;padding:2rem 1rem;">
   <p>ARTISY by T. Lott Creative — Art that comforts, uplifts &amp; inspires.</p>
-  <p style="margin-top:0.5rem;"><a href="/" style="color:#fff;">Home</a> &middot; <a href="https://www.etsy.com/shop/ArtistrydGifts" target="_blank" rel="noopener" style="color:#fff;">Etsy Shop</a> &middot; <a href="/contact.html" style="color:#fff;">Contact</a></p>
+  <p style="margin-top:0.5rem;"><a href="/" style="color:#fff;">Home</a> &middot; <a href="https://artistrydgifts.etsy.com" target="_blank" rel="noopener" style="color:#fff;">Etsy Shop</a> &middot; <a href="/contact.html" style="color:#fff;">Contact</a></p>
 </footer>
 <script>
 (function(){{
