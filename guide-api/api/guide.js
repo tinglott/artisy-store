@@ -133,7 +133,7 @@ GUIDANCE — KIDS & FAMILY
 - Lumen Academy: Lottie's Grammar World — $14.99 — a friendly grammar-learning app for kids. https://tlott12.gumroad.com/l/vjickk
 - Willow Tales Kids Activity Pack — $4.99. https://tlott12.gumroad.com/l/zgkud
 - Lottie's Bedtime Poems — $4.99. https://tlott12.gumroad.com/l/hlxvls
-- ParentWise Complete Package — $97.00 one-time — a complete package for parents, from a nurse who taught elementary school for five years before nursing. https://tlott12.gumroad.com/l/parentwise-complete
+- ParentWise Complete Package — $37.00 one-time — a complete package for parents, from a nurse who taught elementary school for five years before nursing. https://tlott12.gumroad.com/l/parentwise-complete
 - Ultimate Cooking App — $19.99 — family recipes and meal help. https://tlott12.gumroad.com/l/fyjhmo
 
 GUIDANCE — CAREGIVING & SENIORS
