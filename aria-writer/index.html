@@ -252,17 +252,17 @@
 
   </style>
 <title>ARIA Writer – Advanced Writing Platform by T. Lott Creative</title>
-<meta name="description" content="ARIA Writer — an advanced AI writing platform by T. Lott Creative for drafting stories, books, and content.">
-<link rel="canonical" href="https://shop.artistrystore.com/aether-read/">
+<meta name="description" content="ARIA Writer — free AI writing helper by T. Lott Creative. Fix grammar, improve, summarize and rewrite. No API key, no signup, no card.">
+<link rel="canonical" href="https://shop.artistrystore.com/aria-writer/">
 <meta property="og:title" content="ARIA Writer – Advanced Writing Platform by T. Lott Creative">
-<meta property="og:description" content="ARIA Writer — an advanced AI writing platform by T. Lott Creative for drafting stories, books, and content.">
+<meta property="og:description" content="ARIA Writer — free AI writing helper by T. Lott Creative. Fix grammar, improve, summarize and rewrite. No API key, no signup, no card.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://shop.artistrystore.com/aether-read/">
+<meta property="og:url" content="https://shop.artistrystore.com/aria-writer/">
 <meta property="og:image" content="https://shop.artistrystore.com/og-image.jpg">
 <meta name="twitter:image" content="https://shop.artistrystore.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ARIA Writer – Advanced Writing Platform by T. Lott Creative">
-<meta name="twitter:description" content="ARIA Writer — an advanced AI writing platform by T. Lott Creative for drafting stories, books, and content.">
+<meta name="twitter:description" content="ARIA Writer — free AI writing helper by T. Lott Creative. Fix grammar, improve, summarize and rewrite. No API key, no signup, no card.">
 </head>
 <body>
 
@@ -271,15 +271,23 @@
     <header>
       <div>
         <h1>ARIA Writer</h1>
-        <span class="badge">3-LLM Hybrid • Privacy-first • Production Ready</span>
+        <span class="badge">FREE • No API key needed • No signup</span>
       </div>
       <div style="font-size:0.85rem;color:var(--muted)">
-        Gemini → Mistral → Groq (auto-fallback)
+        Just paste your text and tap a button — free engines built in
       </div>
     </header>
 
-    <!-- Settings -->
-    <div class="settings">
+    <!-- Free built-in engines: no key needed. Own key is optional advanced. -->
+    <div class="settings" style="grid-template-columns:1fr;">
+      <div>
+        <label style="font-size:1rem;color:var(--text)">✅ Free to use — no API key, no signup, no card</label>
+        <div class="llm-status">Paste your text below and tap <strong>Fix Grammar</strong> or any button. ARIA Writer uses built-in free AI engines (Free.ai → LLM7 → Pollinations) with daily free limits per visitor. Your text is sent to the free engine that answers — please don't paste passwords or private details.</div>
+      </div>
+    </div>
+    <details style="margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+      <summary style="cursor:pointer;font-weight:600;">Advanced (optional): use your own free API key for higher limits</summary>
+      <div class="settings" style="margin:14px 0 0;">
       <div>
         <label>API Keys (stored only in your browser)</label>
         <input type="password" id="geminiKey" placeholder="Google Gemini key (optional)" />
@@ -297,7 +305,8 @@
       </div>
 
       <button class="primary" onclick="saveSettings()" style="grid-column: 1/-1;">Save Keys</button>
-    </div>
+      </div>
+    </details>
 
     <div id="status" class="status"></div>
 
@@ -346,10 +355,9 @@ Example: Me and him went to the store yesterday and we buyed some stuff that was
     </div>
 
     <div class="footer">
-      <strong>3-LLM Hybrid ARIA Writer</strong> • Privacy-first • Free tier supported<br/>
-      Get free keys: <a href="https://aistudio.google.com" target="_blank">Google Gemini</a> • 
-      <a href="https://console.mistral.ai" target="_blank">Mistral</a> • 
-      <a href="https://console.groq.com" target="_blank">Groq</a>
+      <strong>ARIA Writer by Ting Lott • ARTISY</strong> • Free writing help — no key, no signup<br/>
+      Free book — email signup • <a href="https://shop.artistrystore.com">shop.artistrystore.com</a> • Link in bio / description<br/>
+      Built-in free engines have daily limits; if all are busy, ARIA does a basic offline tidy and you can try again later.
     </div>
 
   </div>
@@ -361,10 +369,10 @@ Example: Me and him went to the store yesterday and we buyed some stuff that was
     const statusEl = $('status');
 
 
-    // No house keys are seeded — visitors use their own free keys (Gemini, Mistral,
-    // Groq). A pasted key is stored only in the visitor's own browser (localStorage).
+    // Free built-in engines need no key. A visitor's own key (optional, advanced)
+    // is stored only in their browser and simply gets tried first.
     function showNoKeyHint() {
-      showStatus('Add a free API key to start writing — paste your own key in the boxes above. Get one free: <a href="https://aistudio.google.com" target="_blank">Gemini</a> • <a href="https://console.mistral.ai" target="_blank">Mistral</a> • <a href="https://console.groq.com" target="_blank">Groq</a>. Keys are stored only in your browser.', 'info');
+      showStatus('Free and ready — paste your text and tap Fix Grammar. No API key or signup needed.', 'success');
     }
 
     function loadSettings() {
@@ -372,7 +380,7 @@ Example: Me and him went to the store yesterday and we buyed some stuff that was
       $('geminiKey').value  = localStorage.getItem('writeai_gemini')  || '';
       $('mistralKey').value = localStorage.getItem('writeai_mistral') || '';
       $('groqKey').value    = localStorage.getItem('writeai_groq')    || '';
-      if (!$('geminiKey').value && !$('mistralKey').value && !$('groqKey').value) showNoKeyHint();
+      showNoKeyHint();
     }
 
     function saveSettings() {
@@ -436,9 +444,12 @@ Example: Me and him went to the store yesterday and we buyed some stuff that was
         });
       }
 
-      if (providers.length === 0) {
-        throw new Error('NO_API_KEY');
-      }
+      // Built-in FREE engines — no key, no signup (per-visitor daily limits).
+      providers.push(
+        { name: 'Free.ai (free, no key)', call: () => callOpenAICompat('https://api.free.ai/v1/chat/completions', 'auto', systemPrompt, userText) },
+        { name: 'LLM7 (free, no key)', call: () => callOpenAICompat('https://api.llm7.io/v1/chat/completions', 'default', systemPrompt, userText) },
+        { name: 'Pollinations (free, no key)', call: () => callOpenAICompat('https://text.pollinations.ai/openai', 'openai-fast', systemPrompt, userText) }
+      );
 
       const failures = [];
       for (const provider of providers) {
@@ -459,6 +470,38 @@ Example: Me and him went to the store yesterday and we buyed some stuff that was
 
       // All providers failed — show every reason, not just the last one
       throw new Error(`All writing engines failed — ${failures.join(' · ')}`);
+    }
+
+    async function callOpenAICompat(url, model, systemPrompt, userText) {
+      const response = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userText }
+          ],
+          temperature: 0.3,
+          max_tokens: 1500
+        })
+      });
+      if (!response.ok) {
+        const err = await response.text();
+        throw new Error(`free engine busy (${response.status})`);
+      }
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content || '';
+    }
+
+    // Last-resort offline tidy so the tool is never a dead button.
+    function offlineTidy(text) {
+      let t = text.replace(/[ \t]+/g, ' ').replace(/\s+([,.!?;:])/g, '$1')
+        .replace(/([.!?])\s*([a-z])/g, (m,p,c)=>p+' '+c.toUpperCase())
+        .replace(/\bi\b/g, 'I').trim();
+      if (t) t = t[0].toUpperCase() + t.slice(1);
+      if (t && !/[.!?]$/.test(t)) t += '.';
+      return t;
     }
 
     async function callGemini(key, systemPrompt, userText) {
@@ -669,11 +712,9 @@ Return ONLY the formatted code.`
         showStatus(`Done — processed by ${servedBy}. Review the improved version.`, 'success');
       } catch (err) {
         console.error(err);
-        if (err.message === 'NO_API_KEY') {
-          showNoKeyHint();
-        } else {
-          showStatus('Error: ' + err.message, 'error');
-        }
+        // All free engines busy/limited: basic offline tidy, honest label.
+        $('output').value = offlineTidy(text);
+        showStatus('Free engines are busy right now (daily free limits) — here is a basic offline tidy. Please try again in a little while for full AI help.', 'warning');
       }
     }
 
