@@ -2,1327 +2,617 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-
-
-
-
-
-
-<style>
-  :root{
-    --bgA:#bfe9ff; --bgB:#eaf7ff;
-    --panel:#ffffff; --edge:#d7e9f5;
-    --ink:#12263f; --soft:#4c6482;
-    --coral:#ff6a3d; --teal:#2ec4b6; --sun:#ffcc33;
-    --plate:#cfe3ee; --grid:#b8d4e4;
-    --code:#16283c;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bgA:#0d1b2a; --bgB:#132a3d;
-      --panel:#16283c; --edge:#24405a;
-      --ink:#eaf4ff; --soft:#9db8d0;
-    }
-  }
-  :root[data-theme="light"]{
-    --bgA:#bfe9ff; --bgB:#eaf7ff; --panel:#fff; --edge:#d7e9f5;
-    --ink:#12263f; --soft:#4c6482; --plate:#cfe3ee; --grid:#b8d4e4;
-  }
-  :root[data-theme="dark"]{
-    --bgA:#0d1b2a; --bgB:#132a3d; --panel:#16283c; --edge:#24405a;
-    --ink:#eaf4ff; --soft:#9db8d0; --plate:#1d3a52; --grid:#2b5375;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{
-    margin:0;padding:14px;min-height:100%;
-    font-family:"Nunito",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:var(--ink);background:linear-gradient(180deg,var(--bgA),var(--bgB));
-  }
-  .shell{max-width:1240px;margin:0 auto}
-  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-  .brand{display:flex;align-items:center;gap:11px}
-  .brand .mark{position:relative;width:38px;height:34px;flex:0 0 auto}
-  .brand .mark i{position:absolute;left:3px;width:32px;height:13px;border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
-  .brand .mark i:nth-child(1){top:0;background:var(--coral)}
-  .brand .mark i:nth-child(2){top:9px;background:var(--sun)}
-  .brand .mark i:nth-child(3){top:18px;background:var(--teal)}
-  .brand h1{margin:0;font:800 1.32rem/1 "Baloo 2",sans-serif;letter-spacing:-.01em}
-  .brand p{margin:3px 0 0;font-size:.72rem;font-weight:700;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
-  .tally{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
-  .tally span{
-    background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:5px 12px;
-    font-size:.74rem;font-weight:800;color:var(--soft);letter-spacing:.03em
-  }
-  .tally b{color:var(--ink);font-size:.95rem;margin-right:3px}
-  .cols{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-  .left{flex:1 1 260px;min-width:250px;display:flex;flex-direction:column;gap:12px}
-  .right{flex:1 1 500px;min-width:320px;display:flex;flex-direction:column;gap:12px}
-  .card{
-    background:var(--panel);border:2px solid var(--edge);border-radius:20px;padding:13px;
-    box-shadow:0 8px 22px rgba(23,63,98,.09)
-  }
-  .card h2{
-    margin:0 0 9px;font:800 .68rem/1 "Nunito",sans-serif;letter-spacing:.13em;
-    text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:7px
-  }
-  .card h2 em{
-    font-style:normal;background:var(--coral);color:#fff;width:19px;height:19px;border-radius:50%;
-    display:grid;place-items:center;font-size:.68rem;flex:0 0 auto
-  }
-  .bricks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .brick{
-    display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;cursor:pointer;
-    background:transparent;border:2px solid transparent;border-radius:14px;color:var(--ink);
-    font:800 .68rem/1.15 "Nunito",sans-serif
-  }
-  .brick:hover{background:rgba(255,106,61,.08)}
-  .brick[aria-pressed="true"]{border-color:var(--coral);background:rgba(255,106,61,.12)}
-  .studs{display:grid;gap:3px}
-  .studs u{
-    display:block;width:11px;height:11px;border-radius:50%;background:var(--sun);
-    box-shadow:inset 0 -2px 0 rgba(0,0,0,.16),0 1px 0 rgba(0,0,0,.1)
-  }
-  .swatches{display:flex;flex-wrap:wrap;gap:7px}
-  .sw{
-    width:34px;height:34px;border-radius:11px;cursor:pointer;border:3px solid rgba(0,0,0,.12);
-    box-shadow:inset 0 3px 0 rgba(255,255,255,.42)
-  }
-  .sw[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.06)}
-  .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .btn{
-    padding:10px 8px;font:800 .84rem/1 "Nunito",sans-serif;cursor:pointer;color:var(--ink);
-    background:transparent;border:2px solid var(--edge);border-radius:14px
-  }
-  .btn:hover{background:rgba(0,0,0,.04)}
-  .btn[aria-pressed="true"]{border-color:var(--coral);background:rgba(255,106,61,.14)}
-  .btn.go{grid-column:1/-1;background:var(--coral);border-color:var(--coral);color:#fff;font-size:.95rem;padding:13px}
-  .btn.go:hover{filter:brightness(1.05)}
-  .btn.wide{grid-column:1/-1}
-  .stage{
-    background:var(--panel);border:2px solid var(--edge);border-radius:20px;padding:9px;
-    box-shadow:0 8px 22px rgba(23,63,98,.09);position:relative
-  }
-  #view{display:block;width:100%;border-radius:14px;touch-action:none;cursor:crosshair}
-  .toast{
-    position:absolute;left:50%;bottom:16px;transform:translate(-50%,10px);opacity:0;transition:.22s;
-    background:var(--ink);color:var(--panel);padding:8px 15px;border-radius:999px;
-    font:800 .8rem/1 "Nunito",sans-serif;pointer-events:none;white-space:nowrap
-  }
-  .toast.on{opacity:1;transform:translate(-50%,0)}
-  .tips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-  .tips span{
-    font-size:.7rem;font-weight:700;color:var(--soft);background:rgba(0,0,0,.045);
-    border-radius:999px;padding:4px 10px
-  }
-  /* ---- code panel ---- */
-  .codehead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-  .codehead h2{margin:0}
-  .palette{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .pblk{
-    border:none;border-radius:12px;padding:8px 12px;cursor:pointer;color:#fff;
-    font:800 .78rem/1 "Nunito",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.22)
-  }
-  .pblk:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
-  .mv{background:#2f80ed}.tr{background:#9b51e0}.rp{background:#f2994a}.wt{background:#27ae60}.em{background:#eb5757}
-  .program{
-    background:var(--code);border-radius:16px;padding:11px;min-height:78px;
-    display:flex;flex-direction:column;gap:7px
-  }
-  .program .empty{color:#7d97b0;font-weight:700;font-size:.8rem;text-align:center;padding:14px 0;margin:0}
-  .sblk{
-    background:#233d57;border-radius:11px;padding:8px 9px;color:#eaf4ff;
-    font:800 .78rem/1 "Nunito",sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap
-  }
-  .sblk .tag{background:rgba(255,255,255,.14);border-radius:8px;padding:3px 8px;font-size:.7rem}
-  .sblk select,.sblk input{
-    font:800 .76rem/1 "Nunito",sans-serif;padding:4px 6px;border-radius:8px;border:1px solid #3d6689;
-    background:#16283c;color:#eaf4ff
-  }
-  .sblk input{width:52px;text-align:center}
-  .sblk .rm{margin-left:auto;background:#eb5757;border:none;color:#fff;border-radius:8px;
-    width:23px;height:23px;cursor:pointer;font:800 .82rem/1 "Nunito",sans-serif}
-  .runrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .runrow .btn.play{background:var(--teal);border-color:var(--teal);color:#fff}
-  .status{margin:9px 0 0;font-size:.79rem;font-weight:800;color:var(--soft);min-height:1.1em}
-  .status b{color:var(--coral)}
-  .quest{margin:0;font-size:.83rem;font-weight:700;color:var(--soft);line-height:1.55}
-  .quest b{color:var(--ink)}
-  .quest .tick{color:var(--teal)}
-  /* ---- template gallery ---- */
-  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tmpl{
-    position:relative;cursor:pointer;background:transparent;border:2px solid var(--edge);
-    border-radius:16px;padding:9px 8px 8px;text-align:center;color:var(--ink);
-    font:800 .74rem/1.2 "Nunito",sans-serif;transition:.15s
-  }
-  .tmpl:hover{border-color:var(--coral);background:rgba(255,106,61,.07)}
-  .tmpl[aria-pressed="true"]{border-color:var(--coral);background:rgba(255,106,61,.13)}
-  .tmpl .icon{font-size:1.6rem;line-height:1;display:block;margin-bottom:4px}
-  .tmpl .lv{
-    position:absolute;top:6px;right:6px;font-size:.56rem;letter-spacing:.06em;
-    text-transform:uppercase;background:var(--edge);color:var(--soft);
-    border-radius:999px;padding:2px 6px
-  }
-  .tmpl .pc{display:block;margin-top:3px;font-size:.6rem;color:var(--soft);font-weight:700}
-  .stepsbar{
-    display:flex;align-items:center;gap:8px;background:var(--code);border-radius:14px;
-    padding:9px 11px;margin-bottom:9px
-  }
-  .stepsbar .num{
-    background:var(--coral);color:#fff;font:800 .8rem/1 "Baloo 2",sans-serif;
-    border-radius:9px;padding:5px 9px;flex:0 0 auto
-  }
-  .stepsbar .txt{color:#eaf4ff;font:800 .78rem/1.25 "Nunito",sans-serif;flex:1 1 auto}
-  .stepsbar .txt small{display:block;color:#9db8d0;font-size:.68rem;font-weight:700;margin-top:2px}
-  .stepsbar button{
-    background:rgba(255,255,255,.14);border:none;color:#eaf4ff;border-radius:9px;
-    padding:6px 10px;font:800 .7rem/1 "Nunito",sans-serif;cursor:pointer
-  }
-  .stepsbar button:hover{background:rgba(255,255,255,.24)}
-  .stepsbar button.on{background:var(--sun);color:#3a2a00}
-  .pieceList{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  .pieceList i{
-    font-style:normal;font-size:.66rem;font-weight:800;color:var(--soft);
-    background:rgba(0,0,0,.05);border-radius:8px;padding:3px 7px
-  }
-  .pieceList i u{
-    display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;
-    vertical-align:-1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)
-  }
-  .diffRow{display:flex;gap:6px;margin-bottom:9px}
-  .diffRow button{
-    flex:1;padding:7px 4px;font:800 .74rem/1 "Nunito",sans-serif;cursor:pointer;
-    border:2px solid var(--edge);border-radius:12px;background:transparent;color:var(--ink)
-  }
-  .diffRow button:hover{background:rgba(0,0,0,.04)}
-  .diffRow button[aria-pressed="true"]{border-color:var(--coral);background:rgba(255,106,61,.14)}
-</style>
-<title>Brick Code Lab — Build it, Code it, Play it</title>
-<meta name="description" content="Brick Code Lab — build it, code it, play it. A playful building-and-coding game for kids by ARTISY.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brick Code Lab 3D — Build it, Code it, Play it | ARTISY</title>
+<meta name="description" content="Build with realistic 3D stud bricks that snap together like real building bricks and Tetris pieces, then teach a robot with coding blocks. Free family game by Ting Lott.">
 <link rel="canonical" href="https://shop.artistrystore.com/kids/brick-code-lab/">
-<meta property="og:title" content="Brick Code Lab — Build it, Code it, Play it">
-<meta property="og:description" content="Brick Code Lab — build it, code it, play it. A playful building-and-coding game for kids by ARTISY.">
+<meta property="og:title" content="Brick Code Lab 3D — Build it, Code it, Play it">
+<meta property="og:description" content="Realistic 3D bricks, studs that snap, Tetris-style pieces, and a robot you program.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shop.artistrystore.com/kids/brick-code-lab/">
-<meta property="og:image" content="https://shop.artistrystore.com/og-image.jpg">
-<meta name="twitter:image" content="https://shop.artistrystore.com/og-image.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Brick Code Lab — Build it, Code it, Play it">
-<meta name="twitter:description" content="Brick Code Lab — build it, code it, play it. A playful building-and-coding game for kids by ARTISY.">
+<meta name="twitter:card" content="summary">
+
+<style>
+:root{--ink:#12263f;--soft:#4c6482;--panel:#fff;--edge:#d7e9f5;--coral:#ff6a3d;--teal:#0e9f8f;--sun:#ffcc33;--code:#16283c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:14px;font-family:ui-rounded,"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,#bfe9ff,#eaf7ff 55%,#fff6df)}
+.shell{max-width:1280px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.mark{position:relative;width:44px;height:38px;flex:0 0 auto}
+.mark i{position:absolute;left:2px;width:40px;height:15px;border-radius:4px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.18)}
+.mark i:before,.mark i:after{content:"";position:absolute;top:-5px;width:9px;height:6px;border-radius:3px 3px 1px 1px;background:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+.mark i:before{left:7px}.mark i:after{right:7px}
+.mark i:nth-child(1){top:9px;background:#e5342b;z-index:3}.mark i:nth-child(2){top:20px;background:#f2b705;left:8px;width:34px;z-index:2}.mark i:nth-child(3){top:30px;background:#2f80ed;left:0;width:38px}
+h1{margin:0;font-size:1.55rem;letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:.82rem}
+.tally{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tally span{background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:6px 12px;font-size:.74rem;font-weight:800;color:var(--soft)}
+.tally b{color:var(--ink);font-size:.95rem;margin-right:3px}
+.cols{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.left{flex:1 1 270px;min-width:255px;display:flex;flex-direction:column;gap:12px}
+.right{flex:2 1 560px;min-width:320px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:2px solid var(--edge);border-radius:20px;padding:13px;box-shadow:0 8px 22px rgba(23,63,98,.09)}
+.card h2{margin:0 0 9px;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:7px}
+.card h2 em{font-style:normal;background:var(--coral);color:#fff;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:.68rem}
+.ideas,.tools{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit}
+.chip,.tool{border:2px solid var(--edge);background:#f4faff;color:var(--ink);border-radius:12px;padding:8px 10px;font-weight:800;font-size:.78rem;cursor:pointer}
+.chip:hover,.tool:hover{border-color:var(--coral)}
+.tool[aria-pressed="true"]{background:#ffe9e1;border-color:var(--coral)}
+.bricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.brick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 3px 7px;cursor:pointer;background:#fbfdff;border:2px solid transparent;border-radius:14px;color:var(--ink);font-weight:800;font-size:.68rem;min-height:74px;justify-content:flex-end}
+.brick:hover{background:#fff3ec}.brick[aria-pressed="true"]{border-color:var(--coral);background:#fff0e8}
+.mini{display:grid;gap:1px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.22))}
+.mini u{display:block;width:13px;height:13px;border-radius:2px;background:var(--c,#e5342b);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.2);position:relative}
+.mini u:after{content:"";position:absolute;left:3px;top:2px;width:7px;height:7px;border-radius:50%;background:var(--c,#e5342b);box-shadow:inset 0 2px 2px rgba(255,255,255,.65),inset 0 -2px 2px rgba(0,0,0,.25)}
+.mini u.empty{background:transparent;box-shadow:none}.mini u.empty:after{display:none}
+.mini.tile u:after{display:none}.mini.plate u{height:7px}.mini.plate u:after{top:0;height:5px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:10px;border:3px solid rgba(0,0,0,.12);cursor:pointer;position:relative;box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.18)}
+.sw:after{content:"";position:absolute;left:8px;top:5px;width:12px;height:12px;border-radius:50%;background:inherit;box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -2px 2px rgba(0,0,0,.25)}
+.sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--edge);background:linear-gradient(180deg,#aee2ff,#e8f7ff 62%,#ffeec2);box-shadow:0 14px 34px rgba(23,63,98,.16)}
+#view{display:block;width:100%;height:min(68vh,640px);min-height:430px;touch-action:none;cursor:pointer}
+.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud span{background:rgba(18,38,63,.78);color:#fff;border-radius:999px;padding:6px 10px;font-size:.72rem;font-weight:800;backdrop-filter:blur(4px)}
+.viewbtns{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.viewbtns button{width:42px;height:42px;border-radius:13px;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.88);font-size:1.05rem;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.quest{font-weight:800;font-size:.9rem;line-height:1.45}
+.quest small{display:block;color:var(--soft);font-weight:700;margin-top:3px}
+.codegrid{display:flex;gap:12px;flex-wrap:wrap}
+.palette{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 240px;align-content:flex-start}
+.pblk{border:0;border-radius:12px;padding:10px 12px;color:#fff;font-weight:900;font-size:.8rem;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.24)}
+.pblk:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.24)}
+.program{flex:2 1 300px;min-height:92px;background:var(--code);border-radius:16px;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start}
+.program .empty{color:#9db8d0;font-weight:700;font-size:.85rem;padding:8px}
+.step{border:0;border-radius:10px;padding:8px 10px;color:#fff;font-weight:900;font-size:.78rem;cursor:pointer}
+.step.run{outline:3px solid #fff;transform:scale(1.07)}
+.status{font-weight:800;color:var(--soft);font-size:.86rem;min-height:1.3em}
+footer{margin:16px 0 6px;text-align:center;color:var(--soft);font-weight:700;font-size:.82rem;line-height:1.6}
+footer .brandcard{display:inline-block;background:var(--code);color:#fff;border-radius:16px;padding:10px 18px;line-height:1.45}
+footer a{color:#b7e3ff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;font-weight:900;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){.right{order:-1}.left{order:1}}
+@media(max-width:640px){body{padding:9px}h1{font-size:1.3rem}#view{height:56vh;min-height:380px}.bricks{grid-template-columns:repeat(4,1fr)}.tally{margin-left:0}}
+</style>
 </head>
 <body>
 <div class="shell">
+<header>
+  <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div><h1>Brick Code Lab 3D</h1><p class="sub">BUILD IT · SNAP IT · CODE IT · PLAY IT</p></div>
+  <div class="tally"><span><b id="tBricks">0</b>bricks</span><span><b id="tLayers">0</b>layers</span><span><b id="tStars">0</b>stars ⭐</span></div>
+</header>
 
-  <header>
-    <div class="brand">
-      <span class="mark"><i></i><i></i><i></i></span>
-      <div>
-        <h1>Brick Code Lab</h1>
-        <p>Build it · Code it · Play it</p>
+<div class="cols">
+  <div class="left">
+    <section class="card"><h2><em>1</em>Pick a build idea</h2>
+      <div class="ideas" id="ideas"></div>
+      <p class="quest" id="quest" style="margin-top:10px"></p>
+    </section>
+    <section class="card"><h2><em>2</em>Choose a brick</h2><div class="bricks" id="brickList"></div></section>
+    <section class="card"><h2><em>3</em>Choose a colour</h2><div class="swatches" id="swatches"></div></section>
+    <section class="card"><h2><em>4</em>Tools</h2>
+      <div class="tools">
+        <button class="tool" id="bRotate">🔄 Rotate piece</button>
+        <button class="tool" id="bErase" aria-pressed="false">🧽 Eraser</button>
+        <button class="tool" id="bUndo">↩️ Undo</button>
+        <button class="tool" id="bClear">🗑️ Clear plate</button>
+        <button class="tool" id="bPhoto">📸 Save picture</button>
       </div>
-    </div>
-    <div class="tally">
-      <span><b id="tBricks">0</b>bricks</span>
-      <span><b id="tLayers">0</b>layers</span>
-      <span><b id="tSteps">0</b>code steps</span>
-      <span><b id="tFps">60</b>fps</span>
-    </div>
-  </header>
+      <p class="status" style="margin-top:9px">Bricks snap stud-to-stud, just like real ones. A brick can bridge across a gap if at least one stud holds it — try a Tetris L or T piece across two towers!</p>
+    </section>
+  </div>
 
-  <div class="cols">
-    <div class="left">
-      <div class="card">
-        <h2><em>1</em>Pick a build to copy</h2>
-        <div class="diffRow">
-          <button id="dEasy" aria-pressed="true">🟢 Starter</button>
-          <button id="dMed" aria-pressed="false">🟡 Builder</button>
-          <button id="dHard" aria-pressed="false">🔴 Master</button>
-        </div>
-        <div class="gallery" id="gallery"></div>
-        <div id="stepsCard"></div>
+  <div class="right">
+    <div class="stage">
+      <canvas id="view" aria-label="3D brick building baseplate"></canvas>
+      <div class="viewbtns">
+        <button id="vLeft" title="Turn view left" aria-label="Turn view left">⟲</button>
+        <button id="vRight" title="Turn view right" aria-label="Turn view right">⟳</button>
+        <button id="vZoom" title="Zoom" aria-label="Zoom">🔍</button>
       </div>
-
-
-      <div class="card">
-        <h2><em>2</em>Choose a brick</h2>
-        <div class="bricks" id="brickList"></div>
-      </div>
-
-      <div class="card">
-        <h2><em>3</em>Choose a colour</h2>
-        <div class="swatches" id="swatches"></div>
-      </div>
-
-      <div class="card">
-        <h2><em>4</em>Tap the baseplate</h2>
-        <div class="tools">
-          <button class="btn" id="bBuild" aria-pressed="true">🔨 Build</button>
-          <button class="btn" id="bErase" aria-pressed="false">🧽 Erase</button>
-          <button class="btn" id="bUndo">↩ Undo</button>
-          <button class="btn" id="bClear">🗑 Clear</button>
-        </div>
-        <p class="quest" style="margin-top:11px" id="quest"></p>
-      </div>
-
+      <div class="hud"><span>👆 Tap plate = snap brick on</span><span>🖐️ Drag = spin around</span><span>🤏 Pinch / wheel = zoom</span><span>⌨️ R = rotate</span></div>
     </div>
 
-    <div class="right">
-
-      <div class="stage">
-        <canvas id="view"></canvas>
-        <div class="toast" id="toast"></div>
-        <div class="tips">
-          <span>☝️ Tap a brick face to stack</span>
-          <span>✌️ Drag to slide a brick</span>
-          <span>🔄 One finger on the sky rotates</span>
-          <span>🤏 Pinch to zoom</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="codehead">
-          <h2><em>5</em>Teach the robot</h2>
-        </div>
-        <div class="palette">
-          <button class="pblk mv" data-k="move">➡️ Drive forward</button>
-          <button class="pblk tr" data-k="turn">↩️ Turn right</button>
-          <button class="pblk rp" data-k="repeat">🔁 Repeat</button>
-          <button class="pblk wt" data-k="wait">⏳ Wait</button>
-          <button class="pblk em" data-k="beep">🔊 Beep</button>
-        </div>
+    <section class="card"><h2><em>5</em>Teach the robot 🤖</h2>
+      <div class="codegrid">
+        <div class="palette" id="palette"></div>
         <div class="program" id="program"></div>
-        <div class="runrow">
-          <button class="btn play" id="bPlay">▶ Hit play</button>
-          <button class="btn" id="bWipe">🧹 New program</button>
-        </div>
-        <p class="status" id="status">Add a block, then press <b>Hit play</b>.</p>
       </div>
-
-    </div>
+      <div class="tools" style="margin-top:10px">
+        <button class="chip" id="bPlay" style="background:var(--teal);color:#fff;border-color:var(--teal)">▶️ Hit play</button>
+        <button class="chip" id="bRobotHome">🏠 Robot home</button>
+        <button class="chip" id="bWipe">🧹 Clear code</button>
+      </div>
+      <p class="status" id="status" style="margin-top:8px">Guide Bolt the robot to the gold star. Bricks block his path — build him a maze!</p>
+    </section>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js"></script>
+<footer>
+  <span class="brandcard"><b>ARTISY by Ting Lott</b><br>FREE book — email signup<br><a href="https://shop.artistrystore.com">shop.artistrystore.com</a> · Link in bio / description</span>
+  <div>“Train up a child in the way he should go…” — Proverbs 22:6 KJV<br>Original ARTISY building game. Not affiliated with any brick toy company.</div>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-(function(){
+function initBrickLab(){
 "use strict";
+if(typeof THREE==="undefined"){document.body.innerHTML='<p style="font:16px system-ui;padding:24px">The 3D engine could not load — reconnect and reopen Brick Code Lab.</p>';return;}
 
-/* ============================================================
-   Brick Code Lab — brick grid + robot you program with blocks
-   ============================================================ */
-
-var PITCH = 10, BASEH = 4, SUB = 6, SIZE = 12, LAYERS = 16;
-var W = SIZE * SUB, D = SIZE * SUB;
-var S_STUD = PITCH / SUB;
-
-var SHAPES = [
-  {id:'1x1', w:1, d:1, label:'1×1'},
-  {id:'1x2', w:2, d:1, label:'1×2'},
-  {id:'1x3', w:3, d:1, label:'1×3'},
-  {id:'1x4', w:4, d:1, label:'1×4'},
-  {id:'2x2', w:2, d:2, label:'2×2'},
-  {id:'2x4', w:4, d:2, label:'2×4'},
-  {id:'2x8', w:8, d:2, label:'2×8'},
-  {id:'4x4', w:4, d:4, label:'4×4'}
+/* ===== Real brick proportions (stud pitch = 1) =====
+   Real brick: pitch 8mm, height 9.6mm (1.2), stud Ø4.8mm (0.6), stud height 1.8mm (0.225),
+   brick footprint 7.8mm per stud (0.975) so neighbouring bricks keep a hairline gap. */
+var SIZE=16, PITCH=1, BRICK_H=1.2, PLATE_H=0.4, GAP=0.025, STUD_R=0.30, STUD_H=0.225;
+var COLORS=["#e5342b","#f2b705","#2f80ed","#2fa84f","#ff6a3d","#9b51e0","#eb5757","#1d2a35","#f5f2ea","#7ed3e8","#8a5a2b","#b9c6d1"];
+var SHAPES=[
+ {id:"1x1",label:"1×1",cells:[[0,0]]},
+ {id:"1x2",label:"1×2",cells:[[0,0],[1,0]]},
+ {id:"1x3",label:"1×3",cells:[[0,0],[1,0],[2,0]]},
+ {id:"1x4",label:"1×4",cells:[[0,0],[1,0],[2,0],[3,0]]},
+ {id:"2x2",label:"2×2",cells:[[0,0],[1,0],[0,1],[1,1]]},
+ {id:"2x3",label:"2×3",cells:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]},
+ {id:"2x4",label:"2×4",cells:[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]]},
+ {id:"L",label:"L piece",cells:[[0,0],[0,1],[0,2],[1,2]]},
+ {id:"T",label:"T piece",cells:[[0,0],[1,0],[2,0],[1,1]]},
+ {id:"S",label:"S piece",cells:[[1,0],[2,0],[0,1],[1,1]]},
+ {id:"corner",label:"Corner",cells:[[0,0],[1,0],[0,1]]},
+ {id:"plate",label:"2×4 plate",cells:[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]],h:PLATE_H},
+ {id:"tile",label:"2×2 tile",cells:[[0,0],[1,0],[0,1],[1,1]],h:PLATE_H,tile:true},
+ {id:"slope",label:"Slope",cells:[[0,0],[1,0],[0,1],[1,1]],slope:true},
+ {id:"arch",label:"1×4 arch top",cells:[[0,0],[1,0],[2,0],[3,0]],h:PLATE_H}
 ];
-var COLORS = [
-  '#e5342b','#f2b705','#2f80ed','#2fa84f',
-  '#ff6a3d','#9b51e0','#eb5757','#1d2a35',
-  '#f5f2ea','#7ed3e8','#8a5a2b','#b9c6d1'
-];
-
-var vox = new Uint8Array(W * D * LAYERS);
-var parts = SHAPES.map(function(s){ return {w:s.w, d:s.d, color:COLORS[0]}; });
-var hist = [];
-var shapeI = 0, colorI = 0, erasing = false;
-var sel = {x:3*SUB, y:0, z:3*SUB};
-
-function idx(x,y,z){ return (y*D + z)*W + x; }
-function inb(x,y,z){ return x>=0 && z>=0 && y>=0 && x<W && z<D && y<LAYERS; }
-function boxAt(x,y,z){ return inb(x,y,z) ? vox[idx(x,y,z)] : 0; }
-function snapStud(v){ return Math.max(0, Math.min(W-1, Math.round(v/SUB)*SUB)); }
-function levelHas(y){
-  for(var z=0; z<D; z++) for(var x=0; x<W; x++) if(vox[idx(x,y,z)]) return true;
-  return false;
+var shapeI=6,colorI=0,rot=0,erasing=false;
+var bricks=[];           /* {shape,color,cells:[[x,z]..],base,h,group,drop} base/h in world units */
+var heights=new Float32Array(SIZE*SIZE);
+var undoStack=[];
+function hAt(x,z){return (x<0||z<0||x>=SIZE||z>=SIZE)?0:heights[z*SIZE+x];}
+function rotatedCells(shape,r){
+  var cells=shape.cells.map(function(c){return c.slice();});
+  for(var i=0;i<r;i++){cells=cells.map(function(c){return[-c[1],c[0]];});
+    var mx=Math.min.apply(null,cells.map(function(c){return c[0];})),mz=Math.min.apply(null,cells.map(function(c){return c[1];}));
+    cells=cells.map(function(c){return[c[0]-mx,c[1]-mz];});}
+  return cells;
 }
+function bbox(cells){var w=0,d=0;cells.forEach(function(c){w=Math.max(w,c[0]+1);d=Math.max(d,c[1]+1);});return{w:w,d:d};}
 
-/* ---------- placement ---------- */
-function fits(x,y,z,p){
-  x -= (p.w-1)*SUB/2; z -= (p.d-1)*SUB/2;
-  if(x % SUB || z % SUB) return false;                 // brick centre must sit on a stud
-  if(x<0 || z<0 || x+(p.w-1)*SUB >= W || z+(p.d-1)*SUB >= D) return false;
-  for(var i=0; i<p.w*SUB; i+=SUB)
-    for(var j=0; j<p.d*SUB; j+=SUB)
-      if(boxAt(x+i, y, z+j)) return false;
-  return true;                                          // baseplate always supports layer 0
+/* ===== Scene ===== */
+var canvas=document.getElementById("view");
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+var scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdff2ff,60,120);
+var camera=new THREE.PerspectiveCamera(40,1,0.1,300);
+var orbit={theta:-0.75,phi:0.92,dist:27,tx:0,ty:1.2,tz:0};
+scene.add(new THREE.HemisphereLight(0xffffff,0x8fb8d8,0.85));
+var key=new THREE.DirectionalLight(0xfff4e0,1.55);key.position.set(-14,24,10);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-16;key.shadow.camera.right=16;key.shadow.camera.top=16;key.shadow.camera.bottom=-16;key.shadow.camera.far=70;key.shadow.bias=-0.0004;key.shadow.radius=4;
+scene.add(key);
+var rim=new THREE.DirectionalLight(0xbfe3ff,0.55);rim.position.set(16,10,-14);scene.add(rim);
+
+/* glossy ABS plastic */
+var matCache={};
+function plastic(color){
+  if(!matCache[color])matCache[color]=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color),roughness:0.27,metalness:0,clearcoat:0.65,clearcoatRoughness:0.28});
+  return matCache[color];
 }
-function place(x,y,z,pi){
-  var p = parts[pi];
-  if(!fits(x,y,z,p)) return false;
-  x -= (p.w-1)*SUB/2; z -= (p.d-1)*SUB/2;
-  for(var i=0; i<p.w*SUB; i+=SUB)
-    for(var j=0; j<p.d*SUB; j+=SUB) vox[idx(x+i,y,z+j)] = pi+1;
-  hist.push({x:x,y:y,z:z,pi:pi});
-  return true;
-}
-function removeAt(x,y,z){
-  var v = boxAt(x,y,z); if(!v) return false;
-  var pi = v-1, p = parts[pi], ox = x, oz = z;
-  while(ox-SUB >= 0 && boxAt(ox-SUB,y,z) === v) ox -= SUB;
-  while(oz-SUB >= 0 && boxAt(x,y,oz-SUB) === v) oz -= SUB;
-  for(var i=0; i<p.w*SUB; i+=SUB)
-    for(var j=0; j<p.d*SUB; j+=SUB)
-      if(boxAt(ox+i,y,oz+j) === v) vox[idx(ox+i,y,oz+j)] = 0;
-  hist.push({x:ox,y:y,z:oz,pi:pi});
-  return true;
-}
-function undo(){
-  var r = hist.pop(); if(!r) return flash('Nothing to undo');
-  var p = parts[r.pi];
-  for(var i=0; i<p.w*SUB; i+=SUB)
-    for(var j=0; j<p.d*SUB; j+=SUB) vox[idx(r.x+i,r.y,r.z+j)] = 0;
-  rebuild(); flash('Undo');
-}
-
-/* ---------- scene ---------- */
-var canvas = document.getElementById('view');
-var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-var scene = new THREE.Scene();
-var camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
-var orbit = {theta:-0.72, phi:0.98, dist:330, tx:0, ty:8, tz:0};
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x9fb4c6, 1.15));
-var key = new THREE.DirectionalLight(0xffffff, 0.72); key.position.set(-150,250,160); scene.add(key);
-var fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(180,130,-150); scene.add(fill);
-
-if(typeof THREE === 'undefined'){
-  document.body.innerHTML = '<p style="font:16px system-ui;padding:24px">The 3D engine could not load — reconnect and reopen.</p>';
-  return;
-}
-
-/* baseplate */
-var plateTop = 0;
-(function(){
-  var plate = new THREE.Mesh(
-    new THREE.BoxGeometry(SIZE*PITCH, BASEH, SIZE*PITCH),
-    new THREE.MeshLambertMaterial({color:0xcfe3ee})
-  );
-  plate.position.y = -BASEH/2;
-  scene.add(plate);
-
-  var studs = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(2.5,2.5,2.6,9),
-    new THREE.MeshLambertMaterial({color:0xbdd9ea}),
-    SIZE*SIZE
-  );
-  var m = new THREE.Matrix4(), k = 0;
-  for(var i=0;i<SIZE;i++) for(var j=0;j<SIZE;j++){
-    m.makeTranslation((i-(SIZE-1)/2)*PITCH, 1.2, (j-(SIZE-1)/2)*PITCH);
-    studs.setMatrixAt(k++, m);
-  }
-  studs.instanceMatrix.needsUpdate = true;
-  scene.add(studs);
+/* stud with rounded top edge, lathed like a real moulded stud */
+var studGeo=(function(){
+  var pts=[],r=STUD_R,h=STUD_H;
+  pts.push(new THREE.Vector2(0,0));pts.push(new THREE.Vector2(r,0));pts.push(new THREE.Vector2(r,h-0.055));
+  for(var i=1;i<=4;i++){var a=i/4*Math.PI/2;pts.push(new THREE.Vector2(r-0.055+0.055*Math.cos(a),h-0.055+0.055*Math.sin(a)));}
+  pts.push(new THREE.Vector2(0,h));
+  return new THREE.LatheGeometry(pts,36);
 })();
-
-/* Brick body geometry uses standard Three.js primitives. The instanced studs below create the familiar brick texture. */
-var brickGeo = new THREE.BoxGeometry(PITCH, BASEH, PITCH);
-
-var MAXB = 600, MAXS = 3000;
-var brickMesh = new THREE.InstancedMesh(brickGeo, new THREE.MeshLambertMaterial({}), MAXB);
-var studMesh  = new THREE.InstancedMesh(new THREE.CylinderGeometry(2.5,2.5,4,12),
-                 new THREE.MeshLambertMaterial({}), MAXS);
-scene.add(brickMesh); scene.add(studMesh);
-
-var ghost = new THREE.Mesh(brickGeo, new THREE.MeshLambertMaterial({transparent:true, opacity:.45}));
-ghost.visible = false; scene.add(ghost);
-
-/* ---------- rebuild instanced scene from grid ---------- */
-var tmp = new THREE.Object3D(), col = new THREE.Color();
-function rebuild(){
-  var bi = 0, si = 0, layers = 0, origins = 0, seen = {};
-  for(var y=0; y<LAYERS; y++){
-    var any = false;
-    for(var z=0; z<D; z++) for(var x=0; x<W; x++){
-      var v = vox[idx(x,y,z)]; if(!v) continue;
-      any = true;
-      var p = parts[v-1];
-      var ox = x, oz = z;
-      while(ox-SUB >= 0 && boxAt(ox-SUB,y,z) === v) ox -= SUB;
-      while(oz-SUB >= 0 && boxAt(x,y,oz-SUB) === v) oz -= SUB;
-      var key = (y*D+oz)*W + ox;
-      if(seen[key]) continue;
-      seen[key] = 1; origins++;
-
-      tmp.position.set((ox + (p.w-1)*SUB/2 - (W-1)/2) * S_STUD,
-                       y*(PITCH+BASEH) + BASEH/2,
-                       (oz + (p.d-1)*SUB/2 - (D-1)/2) * S_STUD);
-      tmp.rotation.set(0,0,0);
-      tmp.scale.set(p.w, 1, p.d);
-      tmp.updateMatrix();
-      if(bi < MAXB){ brickMesh.setMatrixAt(bi, tmp.matrix); col.set(p.color); brickMesh.setColorAt(bi,col); bi++; }
-
-      for(var i=0;i<p.w;i++) for(var j=0;j<p.d;j++){
-        tmp.position.set((ox + i*SUB - (W-1)/2) * S_STUD,
-                         y*(PITCH+BASEH) + BASEH + 1.4,
-                         (oz + j*SUB - (D-1)/2) * S_STUD);
-        tmp.scale.set(1,1,1); tmp.updateMatrix();
-        if(si < MAXS){ studMesh.setMatrixAt(si, tmp.matrix); studMesh.setColorAt(si,col); si++; }
-      }
-    }
-    if(any) layers = y+1;
-  }
-  brickMesh.count = bi; studMesh.count = si;
-  brickMesh.instanceMatrix.needsUpdate = true; studMesh.instanceMatrix.needsUpdate = true;
-  if(brickMesh.instanceColor) brickMesh.instanceColor.needsUpdate = true;
-  if(studMesh.instanceColor) studMesh.instanceColor.needsUpdate = true;
-
-  document.getElementById('tBricks').textContent = origins;
-  document.getElementById('tLayers').textContent = layers;
-  builtLayers = layers; builtOrigins = origins;
+/* outline polygon of a polyomino footprint, extruded with a small bevel = one moulded brick body */
+function footprintShape(cells){
+  var set={};cells.forEach(function(c){set[c[0]+","+c[1]]=1;});
+  var edges={};
+  cells.forEach(function(c){var x=c[0],z=c[1];
+    if(!set[x+","+(z-1)])edges[x+","+z]=[x+1,z];
+    if(!set[(x+1)+","+z])edges[(x+1)+","+z]=[x+1,z+1];
+    if(!set[x+","+(z+1)])edges[(x+1)+","+(z+1)]=[x,z+1];
+    if(!set[(x-1)+","+z])edges[x+","+(z+1)]=[x,z];
+  });
+  var start=Object.keys(edges)[0],pts=[],cur=start.split(",").map(Number),guard=0;
+  do{pts.push(cur);var nxt=edges[cur[0]+","+cur[1]];if(!nxt)break;cur=nxt;}while((cur[0]+","+cur[1])!==start&&++guard<500);
+  var b=bbox(cells),sh=new THREE.Shape();
+  pts.forEach(function(p,i){
+    var px=(p[0]-b.w/2)*(p[0]===0||p[0]===b.w?1:1),pz=(p[1]-b.d/2);
+    /* pull outer walls in by GAP/2 for the hairline between bricks */
+    if(p[0]===0)px+=GAP/2;if(p[0]===b.w)px-=GAP/2;if(p[1]===0)pz+=GAP/2;if(p[1]===b.d)pz-=GAP/2;
+    if(i===0)sh.moveTo(px,pz);else sh.lineTo(px,pz);
+  });
+  sh.closePath();return sh;
 }
-var builtLayers = 0, builtOrigins = 0;
-
-/* ---------- picking: DDA against the voxel grid ---------- */
-var ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function pick(cx, cy){
-  if(typeof THREE === 'undefined') return null;
-  var r = canvas.getBoundingClientRect();
-  ndc.x = ((cx - r.left)/r.width) * 2 - 1;
-  ndc.y = -((cy - r.top)/r.height) * 2 + 1;
-  ray.setFromCamera(ndc, camera);
-  var o = ray.ray.origin, d = ray.ray.direction.clone().normalize();
-  var sy = PITCH + BASEH;
-  var ox = o.x/S_STUD + (W-1)/2, oy = (o.y - BASEH/2)/sy, oz = o.z/S_STUD + (D-1)/2;
-  var dx = d.x/S_STUD, dy = d.y/sy, dz = d.z/S_STUD;
-  var sx = dx<0?-1:1, sY = dy<0?-1:1, sz = dz<0?-1:1;
-  var tdx = Math.abs(1/(dx||1e-9)), tdy = Math.abs(1/(dy||1e-9)), tdz = Math.abs(1/(dz||1e-9));
-  var vx = Math.floor(ox), vy = Math.floor(oy), vz = Math.floor(oz);
-  var tx = (dx>0 ? vx+1-ox : ox-vx) * tdx;
-  var ty = (dy>0 ? vy+1-oy : oy-vy) * tdy;
-  var tz = (dz>0 ? vz+1-oz : oz-vz) * tdz;
-  var nx=0, ny=0, nz=0, guard=0;
-  while(guard++ < 1500){
-    if(vy < 0 && dy <= 0) break;
-    if(vy >= 0 && vy < LAYERS && vox[idx(vx,vy,vz)]){
-      // ignore hits outside the plate footprint
-      if(vx>=0 && vz>=0 && vx<W && vz<D)
-        return {hit:1, x:vx, y:vy, z:vz, nx:nx, ny:ny, nz:nz};
-      break;
-    }
-    if(tx < ty && tx < tz){ tx += tdx; vx += sx; nx = -sx; ny = 0; nz = 0; }
-    else if(ty < tz){ ty += tdy; vy += sY; nx = 0; ny = -sY; nz = 0; }
-    else { tz += tdz; vz += sz; nx = 0; ny = 0; nz = -sz; }
+var geoCache={};
+function bodyGeo(shape,cells){
+  var k=shape.id+"_"+cells.map(function(c){return c.join(".");}).join("_");
+  if(geoCache[k])return geoCache[k];
+  var h=shape.h||BRICK_H,bev=Math.min(0.045,h*0.18),g;
+  if(shape.slope){
+    /* wedge: full height at back row, sloping to a lip at front */
+    var b=bbox(cells),w=b.w-GAP,d=b.d-GAP,H=BRICK_H;
+    var v=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2],[-w/2,H,-d/2],[w/2,H,-d/2],[w/2,0.12,d/2],[-w/2,0.12,d/2]];
+    var f=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]];
+    var pos=[],idx=[];
+    f.forEach(function(q){var s=pos.length/3;q.forEach(function(i){pos.push(v[i][0],v[i][1],v[i][2]);});idx.push(s,s+1,s+2,s,s+2,s+3);});
+    g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  }else{
+    g=new THREE.ExtrudeGeometry(footprintShape(cells),{depth:h-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*0.9,bevelSegments:2,steps:1});
+    g.rotateX(-Math.PI/2); /* shape XY -> footprint XZ, extrusion -> +Y */
+    g.translate(0,bev,0);
   }
-  // baseplate fallback
-  if(dy < 0){
-    var t = (-(BASEH/2) - oy) / dy;
-    if(t > 0){
-      var hx = Math.floor(ox + dx*t), hz = Math.floor(oz + dz*t);
-      if(hx>=0 && hz>=0 && hx<W && hz<D)
-        return {hit:0, x:hx, y:0, z:hz, nx:0, ny:1, nz:0};
-    }
-  }
-  return null;
+  geoCache[k]=g;return g;
 }
-
-/* ---------- ghost preview ---------- */
-function targetFrom(pk){
-  var p = parts[shapeI];
-  if(!pk) return null;
-  if(erasing) return boxAt(pk.x,pk.y,pk.z) ? {x:pk.x, y:pk.y, z:pk.z, pi:boxAt(pk.x,pk.y,pk.z)-1, ok:false} : null;
-  var rx = pk.x + (pk.hit ? pk.nx*SUB : 0);
-  var ry = pk.y + (pk.hit ? pk.ny : 0);
-  var rz = pk.z + (pk.hit ? pk.nz*SUB : 0);
-  var cx = snapStud(rx - (p.w-1)*SUB/2);
-  var cz = snapStud(rz - (p.d-1)*SUB/2);
-  var cy = Math.max(0, Math.min(LAYERS-1, ry));
-  return {x:cx, y:cy, z:cz, pi:shapeI, ok:fits(cx,cy,cz,p)};
-}
-function showGhost(t){
-  var grid = t || targetFrom(lastPick);
-  if(!grid){ ghost.visible = false; return; }
-  var p = parts[grid.pi];
-  ghost.visible = true;
-  ghost.material.color.set(erasing ? '#eb5757' : p.color);
-  ghost.material.opacity = erasing ? .35 : (grid.ok ? .45 : .22);
-  ghost.position.set((grid.x + (p.w-1)*SUB/2 - (W-1)/2) * S_STUD,
-                     grid.y*(PITCH+BASEH) + BASEH/2,
-                     (grid.z + (p.d-1)*SUB/2 - (D-1)/2) * S_STUD);
-  ghost.scale.set(p.w, 1, p.d);
-}
-
-/* ---------- pointer input ---------- */
-var pts = {}, nPts = 0, mode = null, dragStart = null, travel = 0, pinch0 = 0, lastPick = null;
-
-canvas.addEventListener('pointerdown', function(e){
-  canvas.setPointerCapture(e.pointerId);
-  pts[e.pointerId] = {x:e.clientX, y:e.clientY};
-  nPts++;
-  travel = 0;
-  dragStart = {x:e.clientX, y:e.clientY, y2:sel.y};
-  if(nPts === 2){
-    var ids = Object.keys(pts), a = pts[ids[0]], b = pts[ids[1]];
-    pinch0 = Math.hypot(a.x-b.x, a.y-b.y); mode = 'pinch';
-  } else {
-    var pk = pick(e.clientX, e.clientY);
-    lastPick = pk;
-    mode = pk ? 'paint' : 'orbit';
-    if(pk) showGhost(targetFrom(pk));
-  }
-});
-
-canvas.addEventListener('pointermove', function(e){
-  var prev = pts[e.pointerId];
-  if(!prev){ lastPick = pick(e.clientX,e.clientY); showGhost(); return; }
-  travel += Math.hypot(e.clientX-prev.x, e.clientY-prev.y);
-  pts[e.pointerId] = {x:e.clientX, y:e.clientY};
-
-  if(mode === 'pinch' && nPts >= 2){
-    var ids = Object.keys(pts), a = pts[ids[0]], b = pts[ids[1]];
-    var dd = Math.hypot(a.x-b.x, a.y-b.y);
-    orbit.dist *= pinch0/(dd||1); pinch0 = dd;
-  } else if(mode === 'orbit'){
-    orbit.theta -= (e.clientX-prev.x)*0.008;
-    orbit.phi = Math.max(0.14, Math.min(1.44, orbit.phi - (e.clientY-prev.y)*0.006));
-  } else if(mode === 'paint'){
-    var pk = pick(e.clientX, e.clientY);
-    lastPick = pk;
-    if(pk && !erasing && travel > 12){
-      // slide on the layer you started on
-      var p = parts[shapeI];
-      lastPick = {hit:1, y:dragStart.y2,
-        x:snapStud(pk.x + (p.w-1)*SUB/2),
-        z:snapStud(pk.z + (p.d-1)*SUB/2),
-        nx:0, ny:0, nz:0};
-    }
-    showGhost();
-  }
-  orbit.dist = Math.max(130, Math.min(900, orbit.dist));
-});
-
-function lift(e){
-  if(!pts[e.pointerId]) return;
-  delete pts[e.pointerId]; nPts--;
-  if(mode === 'paint' && travel < 16) commit();
-  if(nPts === 0) mode = null;
-}
-canvas.addEventListener('pointerup', lift);
-canvas.addEventListener('pointercancel', lift);
-canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-canvas.addEventListener('wheel', function(e){
-  e.preventDefault();
-  orbit.dist = Math.max(130, Math.min(900, orbit.dist * (1 + Math.sign(e.deltaY)*0.08)));
-}, {passive:false});
-
-function commit(){
-  var t = targetFrom(lastPick);
-  if(!t) return;
-  if(erasing){
-    if(removeAt(t.x,t.y,t.z)){ rebuild(); flash('Brick erased'); }
-    return;
-  }
-  if(place(t.x,t.y,t.z,t.pi)){
-    rebuild();
-    flash(parts[t.pi].w + '×' + parts[t.pi].d + ' brick added');
-    sel.y = t.y;
-  } else flash('No room — try another stud');
-}
-
-/* ---------- left-hand UI ---------- */
-var brickList = document.getElementById('brickList');
-SHAPES.forEach(function(s, i){
-  var b = document.createElement('button');
-  b.className = 'brick';
-  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  var cells = '';
-  for(var r=0; r<s.d; r++){
-    cells += '<span style="display:grid;grid-template-columns:repeat(' + s.w + ',11px);gap:3px">';
-    for(var c=0; c<s.w; c++) cells += '<u></u>';
-    cells += '</span>';
-  }
-  b.innerHTML = '<span class="studs" style="grid-template-columns:repeat(' + s.d + ',11px)">' + cells + '</span><span>' + s.label + '</span>';
-  b.onclick = function(){
-    shapeI = i;
-    Array.prototype.forEach.call(brickList.children, function(x){ x.setAttribute('aria-pressed','false'); });
-    b.setAttribute('aria-pressed','true');
-    showGhost();
-  };
-  brickList.appendChild(b);
-});
-
-var swBox = document.getElementById('swatches');
-COLORS.forEach(function(c, i){
-  var b = document.createElement('button');
-  b.className = 'sw';
-  b.style.background = c;
-  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  b.onclick = function(){
-    colorI = i;
-    Array.prototype.forEach.call(swBox.children, function(x){ x.setAttribute('aria-pressed','false'); });
-    b.setAttribute('aria-pressed','true');
-    parts.forEach(function(p){ p.color = c; });
-    rebuild(); showGhost();
-  };
-  swBox.appendChild(b);
-});
-
-var bBuild = document.getElementById('bBuild'), bErase = document.getElementById('bErase');
-bBuild.onclick = function(){
-  erasing = false;
-  bBuild.setAttribute('aria-pressed','true'); bErase.setAttribute('aria-pressed','false');
-  showGhost();
-};
-bErase.onclick = function(){
-  erasing = true;
-  bErase.setAttribute('aria-pressed','true'); bBuild.setAttribute('aria-pressed','false');
-  showGhost();
-};
-document.getElementById('bUndo').onclick = undo;
-document.getElementById('bClear').onclick = function(){
-  vox = new Uint8Array(W*D*LAYERS); hist = []; rebuild(); flash('Cleared — build something new!');
-};
-
-/* ============================================================
-   CODE PANEL — block program that drives the robot
-   ============================================================ */
-var PAL = {
-  move:  {label:'Drive forward', color:'#2f80ed'},
-  turn:  {label:'Turn right',    color:'#9b51e0'},
-  repeat:{label:'Repeat',        color:'#f2994a'},
-  wait:  {label:'Wait',          color:'#27ae60'},
-  beep:  {label:'Beep',          color:'#eb5757'}
-};
-var program = [];   // {kind, arg}
-var progBox = document.getElementById('program');
-var statusEl = document.getElementById('status');
-
-document.querySelectorAll('.pblk').forEach(function(btn){
-  btn.onclick = function(){
-    var kind = btn.dataset.k;
-    program.push({kind:kind, arg: kind==='move'?2 : kind==='turn'?1 : kind==='repeat'?3 : kind==='wait'?1 : 0});
-    drawProgram();
-  };
-});
-
-function drawProgram(){
-  if(!program.length){
-    progBox.innerHTML = '<p class="empty">Your program is empty — tap a block above 👆</p>';
-  } else {
-    progBox.innerHTML = '';
-    program.forEach(function(step, i){
-      var d = document.createElement('div');
-      d.className = 'sblk';
-      var ctl = '';
-      if(step.kind === 'move')
-        ctl = '<select><option value="forward">forward</option><option value="backward">backward</option></select>' +
-              '<input type="number" min="1" max="9" value="' + step.arg + '"><span>studs</span>';
-      if(step.kind === 'turn')
-        ctl = '<select><option value="right">right</option><option value="left">left</option></select>' +
-              '<input type="number" min="1" max="4" value="' + step.arg + '"><span>× 90°</span>';
-      if(step.kind === 'repeat')
-        ctl = '<input type="number" min="1" max="9" value="' + step.arg + '"><span>times → repeats the blocks below</span>';
-      if(step.kind === 'wait')
-        ctl = '<input type="number" min="1" max="9" value="' + step.arg + '"><span>seconds</span>';
-      if(step.kind === 'beep')
-        ctl = '<span>🤖 beep boop!</span>';
-
-      d.innerHTML = '<span class="tag" style="background:' + PAL[step.kind].color + '">' +
-                    PAL[step.kind].label + '</span>' + ctl +
-                    '<button class="rm" title="remove">✕</button>';
-
-      var sel = d.querySelector('select');
-      var num = d.querySelector('input');
-      if(sel){
-        sel.value = step.dir || sel.options[0].value;
-        sel.onchange = (function(st){ return function(){ st.dir = this.value; }; })(step);
-      }
-      if(num){
-        var max = (step.kind === 'turn') ? 4 : 9;
-        num.onchange = (function(st, m){
-          return function(){ st.arg = Math.max(1, Math.min(m, Number(this.value) || 1)); this.value = st.arg; };
-        })(step, max);
-      }
-      d.querySelector('.rm').onclick = (function(pos){
-        return function(){ program.splice(pos, 1); drawProgram(); };
-      })(i);
-      progBox.appendChild(d);
+function makeBrickMesh(shape,cells,color,ghost){
+  var grp=new THREE.Group(),b=bbox(cells),h=shape.h||BRICK_H;
+  var mat=ghost?new THREE.MeshPhysicalMaterial({color:new THREE.Color(color),transparent:true,opacity:0.5,roughness:0.3,clearcoat:0.5}):plastic(color);
+  var body=new THREE.Mesh(bodyGeo(shape,cells),mat);
+  body.castShadow=!ghost;body.receiveShadow=true;grp.add(body);
+  if(!shape.tile){
+    var studCells=shape.slope?cells.filter(function(c){return c[1]===0;}):cells;
+    var inst=new THREE.InstancedMesh(studGeo,mat,studCells.length),m=new THREE.Matrix4();
+    studCells.forEach(function(c,i){
+      m.makeTranslation(c[0]-b.w/2+0.5,h,c[1]-b.d/2+0.5);inst.setMatrixAt(i,m);
     });
+    inst.castShadow=!ghost;grp.add(inst);
   }
-  document.getElementById('tSteps').textContent = program.length;
-  if(program.length){
-    var moves = program.filter(function(s){ return s.kind === 'move'; }).length;
-    var turns = program.filter(function(s){ return s.kind === 'turn'; }).length;
-    var reps  = program.filter(function(s){ return s.kind === 'repeat'; }).length;
-    statusEl.innerHTML = program.length + ' block' + (program.length > 1 ? 's' : '') +
-      ' ready — robot will ' + moves + '× drive, ' + turns + '× turn and loop ' + reps + '×. Press <b>Hit play</b>.';
-  }
+  return grp;
 }
+function cellToWorld(x){return x-SIZE/2+0.5;}
 
-/* ---------- the robot ---------- */
-var robot = new THREE.Group();
-var wheels = [];
+/* baseplate with real studs */
 (function(){
-  var yellow = new THREE.MeshLambertMaterial({color:0xf2b705});
-  var dark   = new THREE.MeshLambertMaterial({color:0x1d2a35});
-  var white  = new THREE.MeshLambertMaterial({color:0xf5f2ea});
-  var coral  = new THREE.MeshLambertMaterial({color:0xff6a3d});
-
-  var body = new THREE.Mesh(new THREE.BoxGeometry(17,14,13), yellow); body.position.y = 14; robot.add(body);
-  var head = new THREE.Mesh(new THREE.BoxGeometry(11,9,9), white); head.position.y = 25.5; robot.add(head);
-  [-2.8,2.8].forEach(function(x){
-    var e = new THREE.Mesh(new THREE.SphereGeometry(1.7,10,8), new THREE.MeshBasicMaterial({color:0x2f80ed}));
-    e.position.set(x,27,4.7); robot.add(e);
-  });
-  var ant = new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,7,8), coral); ant.position.y = 33; robot.add(ant);
-  var tip = new THREE.Mesh(new THREE.SphereGeometry(2.2,12,10), coral); tip.position.y = 37; robot.add(tip);
-
-  [-1,1].forEach(function(s, k){
-    var arm = new THREE.Mesh(new THREE.BoxGeometry(4,11,4), dark); arm.position.set(s*10.5, 15, 0); robot.add(arm);
-    var w = new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,3.6,14), dark);
-    w.rotation.z = Math.PI/2; w.position.set(s*10.5, 5.5, 0);
-    robot.add(w); wheels.push(w);
-  });
-  robot.position.set(0,0,0);
-  robot.visible = false;
-  scene.add(robot);
+  var plateShape=new THREE.Shape(),s=SIZE/2+0.35,r=0.45;
+  plateShape.moveTo(-s+r,-s);plateShape.lineTo(s-r,-s);plateShape.quadraticCurveTo(s,-s,s,-s+r);
+  plateShape.lineTo(s,s-r);plateShape.quadraticCurveTo(s,s,s-r,s);plateShape.lineTo(-s+r,s);
+  plateShape.quadraticCurveTo(-s,s,-s,s-r);plateShape.lineTo(-s,-s+r);plateShape.quadraticCurveTo(-s,-s,-s+r,-s);
+  var pg=new THREE.ExtrudeGeometry(plateShape,{depth:0.34,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.06,bevelSegments:2});
+  pg.rotateX(-Math.PI/2);
+  var plate=new THREE.Mesh(pg,plastic("#45a874"));plate.position.y=-0.4;plate.receiveShadow=true;plate.name="plate";scene.add(plate);
+  var inst=new THREE.InstancedMesh(studGeo,plastic("#45a874"),SIZE*SIZE),m=new THREE.Matrix4(),k=0;
+  for(var z=0;z<SIZE;z++)for(var x=0;x<SIZE;x++){m.makeTranslation(cellToWorld(x),0,cellToWorld(z));inst.setMatrixAt(k++,m);}
+  inst.receiveShadow=true;scene.add(inst);
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(25,48),new THREE.MeshStandardMaterial({color:0xf3e3b3,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-0.46;ground.receiveShadow=true;scene.add(ground);
 })();
 
-/* ---------- run the program ---------- */
-var running = false, queue = [], qT = 0, qStep = null, beepT = 0;
-var pose = {x:0, z:0, ang:Math.PI/2};
-
-document.getElementById('bPlay').onclick = function(){
-  if(running){ stopRun(); return; }
-  if(!program.length){ flash('Add a block first!'); return; }
-  expand();
-  if(!queue.length){ flash('Nothing to run'); return; }
-  running = true;
-  this.textContent = '⏹ Stop';
-  robot.visible = true;
-  var spawn = spawnSpot();
-  robot.position.set(spawn.x, 0, spawn.z);
-  pose.x = spawn.x; pose.z = spawn.z; pose.ang = Math.PI/2;
-  statusEl.innerHTML = '🤖 Robot is running your program…';
-  nextStep();
-};
-
-function spawnSpot(){
-  // start next to the build, on the plate, facing the middle
-  var cx = 0, cz = 0, n = 0;
-  for(var y=0; y<LAYERS; y++) for(var z=0; z<D; z++) for(var x=0; x<W; x++)
-    if(vox[idx(x,y,z)]){ cx += x; cz += z; n++; }
-  if(!n) return {x:0, z:0};
-  var mx = (cx/n - (W-1)/2) * S_STUD, mz = (cz/n - (D-1)/2) * S_STUD;
-  var len = Math.hypot(mx,mz) || 1;
-  var R = Math.max(60, Math.min(SIZE*PITCH*0.45, len + 42));
-  return {x: mx/len*R, z: mz/len*R};
+/* ghost preview + footprint highlight */
+var ghost=null,ghostInfo=null;
+var hlMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35,depthWrite:false});
+var hlGeo=new THREE.PlaneGeometry(0.94,0.94);
+function clearGhost(){if(ghost){scene.remove(ghost);ghost=null;}ghostInfo=null;}
+function placementAt(anchorX,anchorZ){
+  var shape=SHAPES[shapeI],cells=rotatedCells(shape,rot),abs=[],top=0,support=0;
+  for(var i=0;i<cells.length;i++){var x=anchorX+cells[i][0],z=anchorZ+cells[i][1];
+    if(x<0||z<0||x>=SIZE||z>=SIZE)return null;abs.push([x,z]);top=Math.max(top,hAt(x,z));}
+  abs.forEach(function(c){if(Math.abs(hAt(c[0],c[1])-top)<0.01)support++;});
+  return{shape:shape,cells:cells,abs:abs,base:top,rot:rot,support:support,ok:support>=1&&top+(shape.h||BRICK_H)<=BRICK_H*14};
+}
+function showGhost(p){
+  clearGhost();if(!p)return;ghostInfo=p;
+  var b=bbox(p.cells);
+  ghost=makeBrickMesh(p.shape,p.cells,erasing?"#eb5757":COLORS[colorI],true);
+  if(p.shape.slope)ghost.rotation.y=p.rot*Math.PI/2;ghost.position.set(p.abs[0][0]-p.cells[0][0]+b.w/2-SIZE/2,p.base+0.02,p.abs[0][1]-p.cells[0][1]+b.d/2-SIZE/2);
+  p.abs.forEach(function(c){
+    var hl=new THREE.Mesh(hlGeo,hlMat);hl.rotation.x=-Math.PI/2;
+    hl.position.set(cellToWorld(c[0])-(p.abs[0][0]-p.cells[0][0]+b.w/2-SIZE/2),hAt(c[0],c[1])+0.03-(p.base+0.02),cellToWorld(c[1])-(p.abs[0][1]-p.cells[0][1]+b.d/2-SIZE/2));
+    ghost.add(hl);
+  });
+  scene.add(ghost);
 }
 
-/* Flatten the block program into a run queue.
-   A Repeat block repeats every block that comes AFTER it, N times. */
-function expand(){
-  queue = [];
-  var loopAt = -1;
-  for(var i=0; i<program.length; i++) if(program[i].kind === 'repeat'){ loopAt = i; break; }
-  if(loopAt < 0){
-    program.forEach(function(s){ queue.push(s); });
-  } else {
-    var head = program.slice(0, loopAt);
-    var body = program.slice(loopAt + 1);
-    head.forEach(function(s){ queue.push(s); });
-    var times = program[loopAt].arg || 2;
-    for(var r=0; r<times; r++){
-      if(!body.length){ queue.push({kind:'beep'}); continue; }
-      body.forEach(function(s){ queue.push(s); });
-    }
-  }
-  if(queue.length > 80) queue = queue.slice(0, 80);
+/* ===== Build / erase ===== */
+var brickGroup=new THREE.Group();scene.add(brickGroup);
+function snapshot(){return JSON.stringify(bricks.map(function(b){return{s:b.shapeId,c:b.color,cells:b.abs,base:b.base,r:b.rot||0};}));}
+function pushUndo(){undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();}
+function rebuildHeights(){heights.fill(0);bricks.forEach(function(b){b.abs.forEach(function(c){heights[c[1]*SIZE+c[0]]=Math.max(heights[c[1]*SIZE+c[0]],b.base+b.h);});});}
+function addBrick(shape,color,abs,base,animate,rotDeg){
+  var cells=abs.map(function(c){return[c[0]-Math.min.apply(null,abs.map(function(a){return a[0];})),c[1]-Math.min.apply(null,abs.map(function(a){return a[1];}))];});
+  var b=bbox(cells),grp=makeBrickMesh(shape,cells,color,false);
+  var ax=Math.min.apply(null,abs.map(function(a){return a[0];})),az=Math.min.apply(null,abs.map(function(a){return a[1];}));
+  grp.position.set(ax+b.w/2-SIZE/2,base,az+b.d/2-SIZE/2);if(shape.slope)grp.rotation.y=(rotDeg||0)*Math.PI/2;
+  var rec={shapeId:shape.id,shape:shape,color:color,abs:abs,base:base,rot:rotDeg||0,h:shape.h||BRICK_H,group:grp,drop:animate?0.85:0};
+  grp.traverse(function(o){o.userData.brick=rec;});
+  bricks.push(rec);brickGroup.add(grp);rebuildHeights();updateTally();save();
+  return rec;
 }
-function nextStep(){
-  if(!queue.length){ finishRun(); return; }
-  qStep = queue.shift();
-  qT = 0;
-  if(qStep.kind === 'beep'){ beep(); }
-  if(qStep.kind === 'move'){
-    var dir = (qStep.dir === 'backward' ? -1 : 1);
-    var dist = qStep.arg * PITCH * dir;
-    qTarget = {x: pose.x + Math.cos(pose.ang)*dist, z: pose.z + Math.sin(pose.ang)*dist};
-    qDur = Math.min(1.5, 0.16 * qStep.arg + 0.25);
-  } else if(qStep.kind === 'turn'){
-    var sign = (qStep.dir === 'left' ? -1 : 1);
-    qTarget = {ang: pose.ang + sign * qStep.arg * Math.PI/2};
-    qDur = Math.min(1.3, 0.22 * qStep.arg + 0.2);
-  } else if(qStep.kind === 'wait'){
-    qTarget = null; qDur = Math.min(3, 0.4 * qStep.arg);
-  } else {
-    qTarget = null; qDur = 0.5;
-  }
-  qFrom = {x:pose.x, z:pose.z, ang:pose.ang};
+function removeBrick(rec){
+  var doomed=[rec],changed=true;
+  while(changed){changed=false;
+    bricks.forEach(function(b){if(doomed.indexOf(b)>=0)return;
+      var rests=doomed.some(function(d){return Math.abs(b.base-(d.base+d.h))<0.01&&b.abs.some(function(c){return d.abs.some(function(e){return e[0]===c[0]&&e[1]===c[1];});});});
+      if(rests){doomed.push(b);changed=true;}});}
+  doomed.forEach(function(d){brickGroup.remove(d.group);});
+  bricks=bricks.filter(function(b){return doomed.indexOf(b)<0;});
+  rebuildHeights();updateTally();save();return doomed.length;
 }
-var qFrom = {x:0,z:0,ang:0}, qTarget = null, qDur = 1;
-
-function finishRun(){
-  running = false; qStep = null;
-  var b = document.getElementById('bPlay'); b.textContent = '▶ Hit play';
-  statusEl.innerHTML = '✅ Program finished! Great job — try adding a <b>Repeat</b> block.';
-  flash('Robot finished the program 🎉');
+function restore(json){
+  bricks.slice().forEach(function(b){brickGroup.remove(b.group);});bricks=[];
+  try{JSON.parse(json).forEach(function(r){
+    var shape=SHAPES.filter(function(s){return s.id===r.s;})[0]||SHAPES[0];
+    addBrick(shape,r.c,r.cells,r.base,false,r.r||0);
+  });}catch(e){}
+  rebuildHeights();updateTally();save();
+}
+function save(){try{localStorage.setItem("brick-code-lab-3d",snapshot());}catch(e){}}
+function updateTally(){
+  document.getElementById("tBricks").textContent=bricks.length;
+  var top=0;for(var i=0;i<heights.length;i++)top=Math.max(top,heights[i]);
+  document.getElementById("tLayers").textContent=Math.round(top/BRICK_H*10)/10;
   checkQuest();
 }
 
-function stopRun(){
-  running = false; queue = []; qStep = null;
-  document.getElementById('bPlay').textContent = '▶ Hit play';
-  statusEl.innerHTML = '⏹ Stopped. Press <b>Hit play</b> to run it again.';
+/* snap sound */
+var audioCtx=null;
+function snapSound(){
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="triangle";o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(180,t+0.07);
+    g.gain.setValueAtTime(0.22,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.1);}catch(e){}
 }
+var toastTimer=null;
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2400);}
 
-function beep(){
-  try{
-    var C = window.AudioContext || window.webkitAudioContext; if(!C) return;
-    var ctx = beep.ctx || (beep.ctx = new C());
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'square'; o.frequency.value = 880;
-    g.gain.value = .05;
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + .12);
-  }catch(e){}
-}
-
-/* ---------- quests ---------- */
-var quests = [
-  {t:'Build a tower at least <b>3 layers</b> tall.', ok:function(){ return builtLayers >= 3; }},
-  {t:'Use <b>4 different colours</b> in your build.', ok:function(){ return colourCount() >= 4; }},
-  {t:'Write a program with a <b>Repeat</b> block.', ok:function(){ return program.some(function(s){ return s.kind==='repeat'; }); }},
-  {t:'Make the robot drive <b>forward 3+ times</b>.', ok:function(){ return program.filter(function(s){ return s.kind==='move'; }).length >= 3; }}
+/* ===== Quests & build ideas ===== */
+var IDEAS=[
+ {name:"🏠 Little House",quest:"Build a house: walls at least 3 bricks high, a roof on top, and a door gap Bolt can drive through.",check:function(){return bricks.length>=14&&maxTop()>=BRICK_H*3;}},
+ {name:"🏰 Castle",quest:"Build a castle with 4 corner towers taller than the walls between them.",check:function(){return bricks.length>=18&&maxTop()>=BRICK_H*4;}},
+ {name:"🚀 Rocket",quest:"Stack a rocket at least 6 bricks tall. Use an S or L piece for fins!",check:function(){return maxTop()>=BRICK_H*6;}},
+ {name:"🌉 Bridge",quest:"Build two towers and bridge the gap with a long brick or Tetris piece held by its studs.",check:function(){return bricks.some(function(b){return b.abs.length>=3&&b.base>=BRICK_H*2&&b.abs.some(function(c){return hAt(c[0],c[1])>b.base+b.h+0.01;})===false&&b.abs.some(function(c){return underGap(b,c);});});}},
+ {name:"🌈 Rainbow Steps",quest:"Make steps using at least 5 different colours, each step higher than the last.",check:function(){var cols={};bricks.forEach(function(b){cols[b.color]=1;});return Object.keys(cols).length>=5&&maxTop()>=BRICK_H*3;}},
+ {name:"🎨 Free Build",quest:"Free build! Snap bricks any way you like, then code Bolt through your creation.",check:function(){return bricks.length>=25;}}
 ];
-function colourCount(){
-  var set = {};
-  for(var i=0; i<vox.length; i++) if(vox[i]) set[parts[vox[i]-1].color] = 1;
-  return Object.keys(set).length;
+function underGap(b,c){ /* cell with empty space below the brick = bridging */
+  return bricks.every(function(o){return o===b||Math.abs(o.base+o.h-b.base)>0.01||!o.abs.some(function(e){return e[0]===c[0]&&e[1]===c[1];});})&&b.base>0.01;
 }
-function checkQuest(){
-  var el = document.getElementById('quest');
-  el.innerHTML = quests.map(function(q){
-    return '<span class="' + (q.ok() ? 'tick' : '') + '">' + (q.ok() ? '✅ ' : '⬜ ') + '</span>' + q.t;
-  }).join('<br>');
-}
-setInterval(checkQuest, 1200);
+function maxTop(){var t=0;for(var i=0;i<heights.length;i++)t=Math.max(t,heights[i]);return t;}
+var ideaI=0,questDone={};
+function setIdea(i){ideaI=i;document.getElementById("quest").innerHTML=IDEAS[i].quest+"<small>"+(questDone[i]?"✅ Quest complete — amazing building!":"Tap the plate to snap bricks on. Rotate with 🔄 or the R key.")+"</small>";
+  document.querySelectorAll("#ideas .chip").forEach(function(c,j){c.style.borderColor=j===i?"var(--coral)":"";c.style.background=j===i?"#fff0e8":"";});}
+function checkQuest(){if(!questDone[ideaI]&&IDEAS[ideaI].check()){questDone[ideaI]=1;setIdea(ideaI);toast("🎉 Quest complete: "+IDEAS[ideaI].name);snapSound();}}
 
-/* ---------- toast ---------- */
-var toastT;
-function flash(msg){
-  var t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 1600);
-}
+/* ===== Robot Bolt + coding blocks ===== */
+var robot={x:2,z:13,dir:0,group:null,anim:null}; /* dir 0=N(-z) 1=E 2=S 3=W */
+var star={x:14,z:1,mesh:null,got:0};
+(function makeRobot(){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(bodyGeo(SHAPES[4],SHAPES[4].cells),plastic("#f2b705"));body.scale.set(0.72,0.72,0.72);body.castShadow=true;g.add(body);
+  var head=new THREE.Mesh(bodyGeo(SHAPES[0],[[0,0]]),plastic("#f5f2ea"));head.scale.set(0.85,0.62,0.85);head.position.y=0.88;head.castShadow=true;g.add(head);
+  var eyeG=new THREE.SphereGeometry(0.09,16,16),eyeM=plastic("#1d2a35");
+  [-0.18,0.18].forEach(function(x){var e=new THREE.Mesh(eyeG,eyeM);e.position.set(x,1.28,-0.44);g.add(e);});
+  var ant=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.5,10),plastic("#e5342b"));ant.position.y=1.85;g.add(ant);
+  var tip=new THREE.Mesh(new THREE.SphereGeometry(0.11,16,16),plastic("#e5342b"));tip.position.y=2.12;g.add(tip);
+  var wheelG=new THREE.CylinderGeometry(0.30,0.30,0.18,24);
+  [[-0.62,0.32],[0.62,0.32],[-0.62,-0.32],[0.62,-0.32]].forEach(function(p){
+    var w=new THREE.Mesh(wheelG,plastic("#1d2a35"));w.rotation.z=Math.PI/2;w.position.set(p[0],0.30,p[1]);w.castShadow=true;g.add(w);});
+  robot.group=g;scene.add(g);
+  var starShape=new THREE.Shape();
+  for(var i=0;i<10;i++){var a=i/10*Math.PI*2-Math.PI/2,r=i%2?0.22:0.5;
+    var px=Math.cos(a)*r,py=Math.sin(a)*r;if(i===0)starShape.moveTo(px,py);else starShape.lineTo(px,py);}
+  starShape.closePath();
+  var sg=new THREE.ExtrudeGeometry(starShape,{depth:0.16,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:2});
+  star.mesh=new THREE.Mesh(sg,new THREE.MeshPhysicalMaterial({color:0xffd23f,roughness:0.25,clearcoat:0.8,emissive:0x664d00}));
+  star.mesh.castShadow=true;scene.add(star.mesh);
+})();
+function placeRobot(){robot.group.position.set(cellToWorld(robot.x),0,cellToWorld(robot.z));robot.group.rotation.y=robot.dir*Math.PI/2;}
+function placeStar(){star.mesh.position.set(cellToWorld(star.x),0.75,cellToWorld(star.z));}
+function newStar(){for(var t=0;t<200;t++){var x=Math.floor(Math.random()*SIZE),z=Math.floor(Math.random()*SIZE);
+  if(hAt(x,z)<0.01&&!(x===robot.x&&z===robot.z)){star.x=x;star.z=z;break;}}placeStar();}
+placeRobot();placeStar();
 
-/* ---------- resize + loop ---------- */
-function resize(){
-  var w = canvas.parentElement.clientWidth - 18;
-  var h = Math.max(360, Math.min(540, w*0.76));
-  renderer.setSize(w, h, false);
-  canvas.style.height = h + 'px';
-  camera.aspect = w/h; camera.updateProjectionMatrix();
-}
-window.addEventListener('resize', resize);
-
-var last = performance.now(), fpsAcc = 0, fpsN = 0, tSim = 0;
-function frame(now){
-  var dt = Math.min(0.05, (now-last)/1000); last = now;
-  tSim += dt;
-
-  if(running && qStep){
-    qT += dt;
-    var k = Math.min(1, qT/qDur);
-    if(qStep.kind === 'move'){
-      pose.x = qFrom.x + (qTarget.x - qFrom.x)*k;
-      pose.z = qFrom.z + (qTarget.z - qFrom.z)*k;
-      wheels.forEach(function(w){ w.rotation.x += dt*10; });
-    } else if(qStep.kind === 'turn'){
-      var da = qTarget.ang - qFrom.ang;
-      pose.ang = qFrom.ang + da*k;
-      wheels.forEach(function(w,i){ w.rotation.x += dt*6*(i?1:-1); });
-    }
-    robot.position.x = pose.x;
-    robot.position.z = pose.z;
-    robot.rotation.y = -pose.ang + Math.PI/2;
-    if(k >= 1) nextStep();
-  } else if(robot.visible && !running){
-    robot.position.y = Math.sin(tSim*2)*0.6;
-  }
-
-  camera.position.set(orbit.tx + orbit.dist*Math.sin(orbit.phi)*Math.sin(orbit.theta),
-                      orbit.ty + orbit.dist*Math.cos(orbit.phi),
-                      orbit.tz + orbit.dist*Math.sin(orbit.phi)*Math.cos(orbit.theta));
-  camera.lookAt(orbit.tx, orbit.ty, orbit.tz);
-
-  renderer.render(scene, camera);
-
-  fpsAcc += dt; fpsN++;
-  if(fpsAcc > 0.5){
-    document.getElementById('tFps').textContent = Math.round(fpsN/fpsAcc);
-    fpsAcc = 0; fpsN = 0;
-  }
-  requestAnimationFrame(frame);
-}
-
-/* ============================================================
-   TEMPLATE LIBRARY
-   Every template is a list of steps. Each step is a group of
-   brick placements, exactly like a page in a LEGO booklet:
-     s(shape, colour, x, y, z)   x/z are STUD coordinates, y is the layer
-   Kids see one step at a time, place the ghost, then press Next.
-   ============================================================ */
-
-function s(shape, colour, x, y, z){ return {sh:shape, c:colour, x:x, y:y, z:z}; }
-
-var C = {
-  red:'#e5342b', sun:'#f2b705', blue:'#2f80ed', green:'#2fa84f',
-  coral:'#ff6a3d', purple:'#9b51e0', rose:'#eb5757', dark:'#1d2a35',
-  white:'#f5f2ea', ice:'#7ed3e8', brown:'#8a5a2b', grey:'#b9c6d1'
-};
-
-var TEMPLATES = [
-
-/* ---------------- EASY ---------------- */
-{
-  id:'tower', name:'Rainbow Tower', icon:'🗼', diff:'easy', pieces:5,
-  blurb:'Stack five bricks straight up. The very first build!',
-  code:'Drive forward 2, Turn right 1, Repeat 3 times',
-  steps:[
-    [ s('2x4', C.blue, 4, 0, 4) ],
-    [ s('2x4', C.green, 4, 1, 4) ],
-    [ s('2x2', C.sun, 5, 2, 5) ],
-    [ s('2x2', C.coral, 5, 3, 5) ],
-    [ s('1x2', C.purple, 5, 4, 5) ]
-  ]
-},
-{
-  id:'dog', name:'Little Dog', icon:'🐶', diff:'easy', pieces:8,
-  blurb:'A body, a head and four stubby legs.',
-  code:'Wait 1, Beep, Drive forward 1',
-  steps:[
-    [ s('2x4', C.brown, 4, 0, 4), s('1x1', C.dark, 4, 0, 3), s('1x1', C.dark, 7, 0, 3), s('1x1', C.dark, 4, 0, 6), s('1x1', C.dark, 7, 0, 6) ],
-    [ s('2x2', C.brown, 5, 1, 5) ],
-    [ s('1x1', C.dark, 5, 2, 5), s('1x1', C.dark, 6, 2, 5) ]
-  ]
-},
-{
-  id:'rocket', name:'Space Rocket', icon:'🚀', diff:'easy', pieces:6,
-  blurb:'A tall rocket with fins and a pointy nose.',
-  code:'Drive forward 3, Beep, Beep',
-  steps:[
-    [ s('2x2', C.red, 5, 0, 5), s('1x2', C.grey, 5, 0, 3), s('1x2', C.grey, 5, 0, 7) ],
-    [ s('2x2', C.white, 5, 1, 5) ],
-    [ s('2x2', C.ice, 5, 2, 5) ],
-    [ s('1x1', C.coral, 5, 3, 5) ]
-  ]
-},
-{
-  id:'flower', name:'Garden Flower', icon:'🌸', diff:'easy', pieces:8,
-  blurb:'A green stem with four petals round a white middle.',
-  code:'Turn right 2, Wait 1, Beep',
-  steps:[
-    [ s('2x2', C.green, 5, 0, 5) ],
-    [ s('2x2', C.green, 5, 1, 5) ],
-    [ s('2x4', C.sun, 4, 2, 4) ],
-    [ s('1x1', C.coral, 4, 3, 4), s('1x1', C.coral, 6, 3, 4), s('1x1', C.coral, 4, 3, 5), s('1x1', C.coral, 6, 3, 5), s('1x1', C.white, 5, 3, 4) ]
-  ]
-},
-{
-  id:'duck', name:'Rubber Duck', icon:'🦆', diff:'easy', pieces:5,
-  blurb:'A round duck with a bright beak.',
-  code:'Drive forward 2, Beep, Turn left 1',
-  steps:[
-    [ s('2x4', C.sun, 4, 0, 4) ],
-    [ s('2x2', C.sun, 5, 1, 5) ],
-    [ s('2x2', C.sun, 5, 2, 5) ],
-    [ s('1x1', C.coral, 5, 3, 5), s('1x1', C.dark, 6, 3, 5) ]
-  ]
-},
-{
-  id:'car', name:'Race Car', icon:'🏎️', diff:'easy', pieces:7,
-  blurb:'Four wheels, a blue body and a red cabin.',
-  code:'Drive forward 4, Turn right 1',
-  steps:[
-    [ s('1x1', C.dark, 4, 0, 4), s('1x1', C.dark, 7, 0, 4), s('1x1', C.dark, 4, 0, 7), s('1x1', C.dark, 7, 0, 7) ],
-    [ s('2x4', C.blue, 4, 1, 4) ],
-    [ s('2x2', C.red, 5, 2, 5) ],
-    [ s('1x1', C.sun, 5, 3, 5) ]
-  ]
-},
-
-/* ---------------- MED ---------------- */
-{
-  id:'house', name:'Happy House', icon:'🏠', diff:'med', pieces:11,
-  blurb:'Walls, a brown door, blue windows and a red roof.',
-  code:'Drive forward 2, Turn right 1, Wait 1',
-  steps:[
-    [ s('2x8', C.sun, 2, 0, 3), s('2x8', C.sun, 2, 0, 7) ],
-    [ s('2x8', C.coral, 2, 1, 3), s('2x8', C.coral, 2, 1, 7) ],
-    [ s('2x4', C.brown, 4, 2, 3), s('2x4', C.coral, 4, 2, 7), s('1x1', C.blue, 3, 2, 3), s('1x1', C.blue, 8, 2, 3) ],
-    [ s('2x8', C.red, 2, 3, 3), s('2x8', C.red, 2, 3, 7) ],
-    [ s('2x2', C.red, 5, 4, 4) ]
-  ]
-},
-{
-  id:'bridge', name:'Long Bridge', icon:'🌉', diff:'med', pieces:15,
-  blurb:'Four tall pillars holding a long brown walkway.',
-  code:'Drive forward 3, Turn right 2, Drive forward 3',
-  steps:[
-    [ s('2x2', C.grey, 1, 0, 1), s('2x2', C.grey, 1, 0, 9), s('2x2', C.grey, 9, 0, 1), s('2x2', C.grey, 9, 0, 9) ],
-    [ s('2x2', C.grey, 1, 1, 1), s('2x2', C.grey, 1, 1, 9), s('2x2', C.grey, 9, 1, 1), s('2x2', C.grey, 9, 1, 9) ],
-    [ s('2x4', C.grey, 1, 2, 1), s('2x4', C.grey, 1, 2, 8), s('2x4', C.grey, 7, 2, 1), s('2x4', C.grey, 7, 2, 8) ],
-    [ s('2x4', C.brown, 4, 3, 1), s('2x4', C.brown, 4, 3, 7) ],
-    [ s('1x4', C.brown, 4, 4, 1) ]
-  ]
-},
-{
-  id:'robot', name:'Builder Robot', icon:'🤖', diff:'med', pieces:8,
-  blurb:'Two feet, a yellow body and two bright blue eyes.',
-  code:'Beep, Drive forward 2, Turn right 1, Beep',
-  steps:[
-    [ s('2x4', C.dark, 4, 0, 4), s('2x2', C.dark, 2, 0, 4), s('2x2', C.dark, 8, 0, 4) ],
-    [ s('2x4', C.sun, 4, 1, 5) ],
-    [ s('2x4', C.white, 4, 2, 5) ],
-    [ s('1x1', C.blue, 4, 3, 5), s('1x1', C.blue, 6, 3, 5), s('1x1', C.red, 5, 3, 5) ]
-  ]
-},
-{
-  id:'ship', name:'Sailing Boat', icon:'⛵', diff:'med', pieces:6,
-  blurb:'A brown hull with a white sail and a red flag.',
-  code:'Drive forward 2, Wait 1, Turn left 1',
-  steps:[
-    [ s('4x4', C.brown, 4, 0, 4) ],
-    [ s('2x2', C.brown, 5, 1, 5) ],
-    [ s('2x2', C.white, 5, 2, 5) ],
-    [ s('1x4', C.white, 5, 3, 5) ],
-    [ s('2x4', C.red, 4, 4, 4) ],
-    [ s('1x1', C.sun, 5, 5, 5) ]
-  ]
-},
-{
-  id:'tree', name:'Big Tree', icon:'🌳', diff:'med', pieces:7,
-  blurb:'A brown trunk, a wide green canopy and two red apples.',
-  code:'Turn right 3, Beep, Turn left 3',
-  steps:[
-    [ s('2x2', C.brown, 5, 0, 5) ],
-    [ s('2x2', C.brown, 5, 1, 5) ],
-    [ s('4x4', C.green, 4, 2, 4) ],
-    [ s('2x4', C.green, 3, 3, 4), s('2x4', C.green, 7, 3, 4) ],
-    [ s('1x1', C.red, 5, 4, 4), s('1x1', C.red, 5, 4, 5) ]
-  ]
-},
-{
-  id:'plane', name:'Jet Plane', icon:'✈️', diff:'med', pieces:6,
-  blurb:'A long fuselage with two wings and a tail.',
-  code:'Drive forward 5, Beep',
-  steps:[
-    [ s('2x8', C.ice, 2, 0, 5) ],
-    [ s('2x4', C.ice, 4, 1, 5), s('2x4', C.white, 0, 1, 4), s('2x4', C.white, 8, 1, 4) ],
-    [ s('1x2', C.red, 5, 2, 5), s('1x2', C.blue, 5, 2, 6) ]
-  ]
-},
-
-/* ---------------- HARD ---------------- */
-{
-  id:'castle', name:'Stone Castle', icon:'🏰', diff:'hard', pieces:23,
-  blurb:'Four corner towers, a blue keep and red flags.',
-  code:'Drive forward 2, Turn right 1, Repeat 4 times',
-  steps:[
-    [ s('4x4', C.grey, 0, 0, 0), s('4x4', C.grey, 8, 0, 0), s('4x4', C.grey, 0, 0, 8), s('4x4', C.grey, 8, 0, 8), s('2x4', C.grey, 4, 0, 0), s('2x4', C.grey, 0, 0, 4), s('2x4', C.grey, 8, 0, 4), s('2x4', C.grey, 4, 0, 4) ],
-    [ s('2x2', C.grey, 0, 1, 0), s('2x2', C.grey, 10, 1, 0), s('2x2', C.grey, 0, 1, 10), s('2x2', C.grey, 10, 1, 10), s('2x4', C.grey, 4, 1, 4) ],
-    [ s('2x2', C.grey, 0, 2, 0), s('2x2', C.grey, 10, 2, 0), s('2x2', C.grey, 0, 2, 10), s('2x2', C.grey, 10, 2, 10), s('2x2', C.blue, 4, 2, 4), s('1x1', C.blue, 6, 2, 4) ],
-    [ s('1x1', C.red, 0, 3, 0), s('1x1', C.red, 11, 3, 0), s('1x1', C.red, 0, 3, 11), s('1x1', C.red, 11, 3, 11) ]
-  ]
-},
-{
-  id:'dragon', name:'Friendly Dragon', icon:'🐲', diff:'hard', pieces:15,
-  blurb:'A long green body, icy wings and a smiling face.',
-  code:'Turn right 2, Beep, Repeat 3 times',
-  steps:[
-    [ s('2x2', C.green, 0, 0, 0), s('2x2', C.green, 10, 0, 0), s('2x2', C.green, 0, 0, 6), s('2x2', C.green, 10, 0, 6), s('2x4', C.green, 4, 0, 0), s('2x4', C.green, 4, 0, 4), s('2x4', C.green, 4, 0, 8), s('2x2', C.green, 0, 0, 2), s('2x2', C.green, 10, 0, 2) ],
-    [ s('2x4', C.ice, 0, 1, 2), s('2x4', C.ice, 8, 1, 2), s('2x2', C.green, 4, 1, 8) ],
-    [ s('2x2', C.sun, 4, 2, 8) ],
-    [ s('1x1', C.dark, 4, 3, 8), s('1x1', C.coral, 5, 3, 9) ]
-  ]
-},
-{
-  id:'satellite', name:'Space Satellite', icon:'🛰️', diff:'hard', pieces:6,
-  blurb:'A grey deck with a golden solar panel and a red light.',
-  code:'Drive forward 1, Beep, Turn right 4',
-  steps:[
-    [ s('4x4', C.grey, 2, 0, 2) ],
-    [ s('2x4', C.grey, 2, 1, 2) ],
-    [ s('2x2', C.sun, 2, 2, 2), s('2x2', C.white, 4, 2, 2) ],
-    [ s('2x2', C.sun, 4, 3, 2), s('1x1', C.red, 3, 3, 3) ]
-  ]
-},
-{
-  id:'city', name:'Little City', icon:'🌆', diff:'hard', pieces:16,
-  blurb:'Three towers of different heights on a shared plaza.',
-  code:'Drive forward 1, Turn right 2, Repeat 2 times',
-  steps:[
-    [ s('4x4', C.grey, 0, 0, 0), s('4x4', C.grey, 8, 0, 0), s('4x4', C.grey, 4, 0, 8), s('2x4', C.grey, 0, 0, 4), s('2x4', C.grey, 8, 0, 4), s('2x4', C.dark, 4, 0, 6) ],
-    [ s('2x2', C.blue, 0, 1, 0), s('2x2', C.blue, 10, 1, 0), s('2x2', C.sun, 4, 1, 8) ],
-    [ s('2x2', C.blue, 0, 2, 0), s('2x2', C.blue, 10, 2, 0), s('2x2', C.sun, 4, 2, 8) ],
-    [ s('2x2', C.ice, 10, 3, 0), s('2x2', C.coral, 4, 3, 8), s('1x1', C.sun, 0, 3, 0) ],
-    [ s('1x1', C.rose, 11, 4, 0) ]
-  ]
-}
+var BLOCKS=[
+ {id:"fwd",label:"⬆️ Forward",color:"#2f80ed"},
+ {id:"left",label:"↩️ Turn left",color:"#9b51e0"},
+ {id:"right",label:"↪️ Turn right",color:"#eb5757"},
+ {id:"hop",label:"🐸 Hop",color:"#2fa84f"},
+ {id:"beep",label:"🔔 Beep",color:"#f2b705"}
 ];
-
-/* ============================================================
-   TEMPLATE / STEP ENGINE
-   ============================================================ */
-var active = null;          // active template
-var stepI = 0;              // current step index
-var hue = 0;                // ghost highlight animation
-var diffFilter = 'easy';
-
-var galleryBox = document.getElementById('gallery');
-var stepsCard = document.getElementById('stepsCard');
-
-function byDiff(d){ return TEMPLATES.filter(function(t){ return t.diff === d; }); }
-
-function drawGallery(){
-  galleryBox.innerHTML = '';
-  byDiff(diffFilter).forEach(function(t){
-    var b = document.createElement('button');
-    b.className = 'tmpl';
-    b.setAttribute('aria-pressed', active && active.id === t.id ? 'true' : 'false');
-    b.innerHTML = '<span class="lv">' + t.pieces + ' pcs</span>' +
-                  '<span class="icon">' + t.icon + '</span>' + t.name +
-                  '<span class="pc">' + t.blurb + '</span>';
-    b.onclick = function(){ startTemplate(t); };
-    galleryBox.appendChild(b);
+var program=[],running=false;
+function drawProgram(runIdx){
+  var el=document.getElementById("program");el.innerHTML="";
+  if(!program.length){el.innerHTML='<span class="empty">Tap coding blocks to teach Bolt. Tap a block here to remove it.</span>';return;}
+  program.forEach(function(id,i){
+    var b=BLOCKS.filter(function(x){return x.id===id;})[0];
+    var btn=document.createElement("button");btn.className="step"+(i===runIdx?" run":"");
+    btn.style.background=b.color;btn.textContent=(i+1)+". "+b.label;
+    btn.onclick=function(){if(!running){program.splice(i,1);drawProgram(-1);}};
+    el.appendChild(btn);
   });
 }
-
-function startTemplate(t){
-  active = t; stepI = 0;
-  // clear the plate and lay down every step up to the current one
-  vox = new Uint8Array(W * D * LAYERS);
-  hist = [];
-  buildUpTo(0);
-  drawGallery();
-  drawSteps();
-  flash(t.icon + ' ' + t.name + ' — follow the steps!');
-}
-
-/* Place every brick from step 0 .. upto (inclusive) */
-function buildUpTo(upto){
-  vox = new Uint8Array(W * D * LAYERS);
-  for(var i = 0; i <= upto && i < active.steps.length; i++){
-    active.steps[i].forEach(function(p){ placeTemplateBrick(p); });
+function setStatus(t){document.getElementById("status").textContent=t;}
+function runProgram(){
+  if(running)return;if(!program.length){toast("Add some coding blocks first 🤖");return;}
+  running=true;var i=0;
+  function step(){
+    if(i>=program.length){running=false;drawProgram(-1);
+      setStatus(robot.x===star.x&&robot.z===star.z?"⭐ Bolt got the star!":"Program finished. Did Bolt reach the star? Edit the blocks and try again!");return;}
+    drawProgram(i);var id=program[i++];
+    var dx=[0,1,0,-1][robot.dir],dz=[-1,0,1,0][robot.dir];
+    if(id==="left")robot.dir=(robot.dir+3)%4;
+    else if(id==="right")robot.dir=(robot.dir+1)%4;
+    else if(id==="beep"){snapSound();setStatus("🔔 Beep beep!");}
+    else{
+      var nx=robot.x+dx,nz=robot.z+dz,reach=id==="hop"?2:1;
+      if(id==="hop"){nx=robot.x+dx*2;nz=robot.z+dz*2;}
+      if(nx<0||nz<0||nx>=SIZE||nz>=SIZE||hAt(nx,nz)>0.01||(reach===2&&hAt(robot.x+dx,robot.z+dz)>BRICK_H)){
+        setStatus("💥 Bonk! A brick (or the edge) blocked Bolt.");snapSound();
+      }else{robot.x=nx;robot.z=nz;setStatus(id==="hop"?"🐸 Boing! Bolt hopped.":"Bolt rolled forward.");}
+    }
+    placeRobot();
+    if(robot.x===star.x&&robot.z===star.z){star.got++;document.getElementById("tStars").textContent=star.got;
+      toast("⭐ Bolt got the star! New star placed.");newStar();}
+    setTimeout(step,520);
   }
-  rebuild();
-}
-function placeTemplateBrick(p){
-  var si = SHAPES.map(function(x){ return x.id; }).indexOf(p.sh);
-  if(si < 0) si = 0;
-  var col = p.c, ci = COLORS.indexOf(col);
-  if(ci >= 0) parts[si].color = COLORS[ci];
-  else { parts[si].color = col; ci = null; }
-  var sp = SHAPES[si];
-  place((p.x + (sp.w - 1) / 2) * SUB, p.y, (p.z + (sp.d - 1) / 2) * SUB, si);
+  step();
 }
 
-function tNext(){
-  if(!active) return flash('Pick a build first ☝️');
-  if(stepI >= active.steps.length - 1){ flash('🎉 Build complete! Now press Hit play'); return; }
-  stepI++;
-  buildUpTo(stepI);
-  drawSteps();
-  flash('Step ' + (stepI + 1) + ' of ' + active.steps.length);
+/* ===== UI build ===== */
+var ideasEl=document.getElementById("ideas");
+IDEAS.forEach(function(idea,i){var b=document.createElement("button");b.className="chip";b.textContent=idea.name;
+  b.onclick=function(){setIdea(i);};ideasEl.appendChild(b);});
+var brickList=document.getElementById("brickList");
+function drawBrickList(){
+  brickList.innerHTML="";
+  SHAPES.forEach(function(s,i){
+    var cells=rotatedCells(s,i===shapeI?rot:0),b=bbox(cells);
+    var btn=document.createElement("button");btn.className="brick";btn.setAttribute("aria-pressed",i===shapeI?"true":"false");
+    var mini=document.createElement("span");mini.className="mini"+(s.tile?" tile":"")+(s.h===PLATE_H?" plate":"");
+    mini.style.gridTemplateColumns="repeat("+b.w+",13px)";mini.style.setProperty("--c",COLORS[colorI]);
+    var set={};cells.forEach(function(c){set[c[0]+","+c[1]]=1;});
+    for(var z=0;z<b.d;z++)for(var x=0;x<b.w;x++){var u=document.createElement("u");if(!set[x+","+z])u.className="empty";mini.appendChild(u);}
+    btn.appendChild(mini);
+    var lab=document.createElement("span");lab.textContent=s.label;btn.appendChild(lab);
+    btn.onclick=function(){shapeI=i;erasing=false;document.getElementById("bErase").setAttribute("aria-pressed","false");drawBrickList();refreshGhost();};
+    brickList.appendChild(btn);
+  });
 }
-function tPrev(){
-  if(!active) return;
-  if(stepI <= 0){ buildUpTo(-1); return flash('Back to an empty plate'); }
-  stepI--;
-  buildUpTo(stepI);
-  drawSteps();
+var swEl=document.getElementById("swatches");
+COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw";b.style.background=c;
+  b.setAttribute("aria-label","Colour "+c);b.setAttribute("aria-pressed",i===colorI?"true":"false");
+  b.onclick=function(){colorI=i;document.querySelectorAll(".sw").forEach(function(s,j){s.setAttribute("aria-pressed",j===i?"true":"false");});drawBrickList();refreshGhost();};
+  swEl.appendChild(b);});
+var pal=document.getElementById("palette");
+BLOCKS.forEach(function(b){var btn=document.createElement("button");btn.className="pblk";btn.style.background=b.color;btn.textContent=b.label;
+  btn.onclick=function(){if(program.length>=40){toast("That's a long program! Hit play ▶️");return;}program.push(b.id);drawProgram(-1);};
+  pal.appendChild(btn);});
+document.getElementById("bPlay").onclick=runProgram;
+document.getElementById("bWipe").onclick=function(){if(!running){program=[];drawProgram(-1);}};
+document.getElementById("bRobotHome").onclick=function(){robot.x=2;robot.z=13;robot.dir=0;placeRobot();setStatus("Bolt is home. Guide him to the gold star ⭐");};
+document.getElementById("bRotate").onclick=function(){rot=(rot+1)%4;drawBrickList();refreshGhost();};
+document.getElementById("bErase").onclick=function(){erasing=!erasing;this.setAttribute("aria-pressed",erasing?"true":"false");refreshGhost();};
+document.getElementById("bUndo").onclick=function(){var s=undoStack.pop();if(!s){toast("Nothing to undo");return;}restore(s);toast("↩️ Undone");};
+document.getElementById("bClear").onclick=function(){if(!bricks.length)return;pushUndo();restore("[]");toast("Plate cleared — fresh baseplate!");};
+document.getElementById("bPhoto").onclick=function(){render();var a=document.createElement("a");
+  a.download="brick-code-lab.png";a.href=canvas.toDataURL("image/png");a.click();toast("📸 Picture saved");};
+document.getElementById("vLeft").onclick=function(){orbit.theta+=Math.PI/4;};
+document.getElementById("vRight").onclick=function(){orbit.theta-=Math.PI/4;};
+document.getElementById("vZoom").onclick=function(){orbit.dist=orbit.dist>20?17:27;};
+window.addEventListener("keydown",function(e){
+  if(e.key==="r"||e.key==="R"){rot=(rot+1)%4;drawBrickList();refreshGhost();}
+  if(e.key==="e"||e.key==="E")document.getElementById("bErase").click();
+});
+
+/* ===== Picking: tap to snap, drag to orbit, pinch to zoom ===== */
+var ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),lastPointer=null;
+function pickCell(cx,cy){
+  var r=canvas.getBoundingClientRect();
+  ndc.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  var hits=ray.intersectObjects([brickGroup,scene.children.filter(function(o){return o.name==="plate";})[0]],true);
+  if(!hits.length){
+    var plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();
+    if(ray.ray.intersectPlane(plane,pt))hits=[{point:pt,object:null}];else return null;
+  }
+  var p=hits[0].point;
+  var x=Math.floor(p.x+SIZE/2),z=Math.floor(p.z+SIZE/2);
+  var rec=hits[0].object&&hits[0].object.userData?hits[0].object.userData.brick:null;
+  return{x:Math.max(0,Math.min(SIZE-1,x)),z:Math.max(0,Math.min(SIZE-1,z)),brick:rec,point:p};
 }
-function showWholeBuild(){
-  if(!active) return;
-  buildUpTo(active.steps.length - 1);
-  stepI = active.steps.length - 1;
-  drawSteps();
-  flash('Showing the finished ' + active.name);
+function anchorFor(cell){
+  var cells=rotatedCells(SHAPES[shapeI],rot),b=bbox(cells);
+  return{x:cell.x-Math.floor(b.w/2),z:cell.z-Math.floor(b.d/2)};
 }
-
-function drawSteps(){
-  if(!active){ stepsCard.innerHTML = ''; return; }
-  var done = stepI + 1, total = active.steps.length;
-  var nextPieces = (active.steps[stepI] || []).map(function(p){
-    var col = p.c, n = p.sh.replace('x', '×');
-    return '<i><u style="background:' + col + '"></u>' + n + '</i>';
-  }).join('');
-
-  stepsCard.innerHTML =
-    '<div class="stepsbar">' +
-      '<span class="num">' + done + '/' + total + '</span>' +
-      '<span class="txt">' + active.icon + ' ' + active.name + ' — step ' + done +
-        '<small>' + (done === total ? 'Finished! Now code the robot →' : 'Add the pieces below, then press Next') + '</small>' +
-      '</span>' +
-      '<button id="sPrev">◀ Back</button>' +
-      '<button id="sNext" class="' + (done === total ? 'on' : '') + '">Next ▶</button>' +
-    '</div>' +
-    '<div class="pieceList">' + nextPieces + '</div>' +
-    '<p class="quest" style="margin-top:9px">🤖 <b>Code idea:</b> ' + active.code + '</p>' +
-    '<div class="tools" style="grid-template-columns:1fr 1fr;margin-top:9px">' +
-      '<button class="btn" id="sAll">👁 Show finished</button>' +
-      '<button class="btn" id="sReset">↺ Restart build</button>' +
-    '</div>';
-
-  document.getElementById("sNext").onclick = tNext;
-  document.getElementById("sPrev").onclick = tPrev;
-  document.getElementById('sAll').onclick = showWholeBuild;
-  document.getElementById('sReset').onclick = function(){ startTemplate(active); };
+function refreshGhost(){
+  if(!lastPointer||erasing){if(erasing)clearGhost();return;}
+  var cell=pickCell(lastPointer.x,lastPointer.y);if(!cell){clearGhost();return;}
+  var a=anchorFor(cell);showGhost(placementAt(a.x,a.z));
 }
+var pointers={},dragMoved=0,downAt=null,pinchDist=0;
+canvas.addEventListener("pointerdown",function(e){
+  canvas.setPointerCapture(e.pointerId);
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};dragMoved=0;downAt={x:e.clientX,y:e.clientY};
+  if(Object.keys(pointers).length===2){var p=Object.values(pointers);pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+});
+canvas.addEventListener("pointermove",function(e){
+  lastPointer={x:e.clientX,y:e.clientY};
+  if(pointers[e.pointerId]){
+    var prev=pointers[e.pointerId];pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pointers);
+    if(ids.length===2){var p=Object.values(pointers),d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(pinchDist)orbit.dist=Math.max(13,Math.min(42,orbit.dist*pinchDist/d));pinchDist=d;dragMoved=99;return;}
+    var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+    if(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>7)dragMoved=99;
+    if(dragMoved){orbit.theta-=dx*0.008;orbit.phi=Math.max(0.35,Math.min(1.35,orbit.phi-dy*0.006));clearGhost();return;}
+  }
+  refreshGhost();
+});
+canvas.addEventListener("pointerup",function(e){
+  delete pointers[e.pointerId];
+  if(dragMoved)return;
+  var cell=pickCell(e.clientX,e.clientY);if(!cell)return;
+  if(erasing){
+    if(cell.brick){pushUndo();var n=removeBrick(cell.brick);snapSound();toast("🧽 Removed "+n+" brick"+(n>1?"s (and the ones resting on it)":""));}
+    else toast("Tap a brick to remove it 🧽");
+    return;
+  }
+  var a=anchorFor(cell),p=placementAt(a.x,a.z);
+  if(!p||!p.ok){toast("No room there — try another stud 🧱");return;}
+  pushUndo();addBrick(p.shape,COLORS[colorI],p.abs,p.base,true,p.rot);snapSound();refreshGhost();
+});
+canvas.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];});
+canvas.addEventListener("wheel",function(e){e.preventDefault();orbit.dist=Math.max(13,Math.min(42,orbit.dist*(e.deltaY>0?1.09:0.92)));},{passive:false});
 
-/* difficulty buttons */
-function wireDiff(id, d){
-  var b = document.getElementById(id);
-  b.onclick = function(){
-    diffFilter = d;
-    ['dEasy','dMed','dHard'].forEach(function(x){
-      document.getElementById(x).setAttribute('aria-pressed', x === id ? 'true' : 'false');
-    });
-    drawGallery();
-  };
+/* ===== Starter build + restore ===== */
+function starter(){
+  var plan=[
+    ["2x4","#e5342b",[[4,10],[5,10],[6,10],[7,10],[4,11],[5,11],[6,11],[7,11]],0],
+    ["2x4","#2f80ed",[[4,10],[5,10],[6,10],[7,10],[4,11],[5,11],[6,11],[7,11]],BRICK_H],
+    ["L","#f2b705",[[9,10],[9,11],[9,12],[10,12]],0],
+    ["T","#2fa84f",[[10,6],[11,6],[12,6],[11,7]],0],
+    ["1x4","#9b51e0",[[5,5],[6,5],[7,5],[8,5]],0],
+    ["2x2","#ff6a3d",[[11,10],[12,10],[11,11],[12,11]],0],
+    ["slope","#eb5757",[[4,6],[5,6],[4,7],[5,7]],0]
+  ];
+  plan.forEach(function(r){var s=SHAPES.filter(function(x){return x.id===r[0];})[0];addBrick(s,r[1],r[2],r[3],false);});
 }
-wireDiff('dEasy','easy'); wireDiff('dMed','med'); wireDiff('dHard','hard');
+try{
+  var saved=localStorage.getItem("brick-code-lab-3d");
+  if(saved&&JSON.parse(saved).length)restore(saved);else starter();
+}catch(e){starter();}
+drawBrickList();drawProgram(-1);setIdea(0);updateTally();
 
-/* ============================================================
-   BOOT — open on the first Starter template so kids see a build
-   ============================================================ */
-parts.forEach(function(p){ p.color = COLORS[colorI]; });
-
-active = TEMPLATES[0];
-stepI = 0;
-buildUpTo(0);
-
-rebuild();
-resize();
-showGhost();
-drawGallery();
-drawSteps();
-drawProgram();
-checkQuest();
-
-/* gentle pulse on the ghost so the "next piece" spot is obvious */
-setInterval(function(){
-  if(!active) return;
-  hue += 0.08;
-  if(ghost.visible) ghost.material.opacity = 0.32 + Math.sin(hue) * 0.13;
-}, 60);
-
-requestAnimationFrame(frame);
-
-})();
+/* ===== Render loop ===== */
+function resize(){
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);resize();
+var clock=new THREE.Clock();
+function render(){
+  var t=clock.getElapsedTime();
+  camera.position.set(
+    orbit.tx+orbit.dist*Math.sin(orbit.phi)*Math.sin(orbit.theta),
+    orbit.ty+orbit.dist*Math.cos(orbit.phi),
+    orbit.tz+orbit.dist*Math.sin(orbit.phi)*Math.cos(orbit.theta));
+  camera.lookAt(orbit.tx,orbit.ty,orbit.tz);
+  bricks.forEach(function(b){
+    if(b.drop>0){b.drop=Math.max(0,b.drop-0.055);
+      var d=b.drop;b.group.position.y=b.base+d*d*1.4;}
+  });
+  star.mesh.rotation.y=t*1.6;star.mesh.position.y=0.78+Math.sin(t*2.4)*0.12;
+  robot.group.position.y=Math.abs(Math.sin(t*3))*0.03;
+  if(ghost)ghost.traverse(function(o){if(o.material&&o.material.transparent&&o.material!==hlMat)o.material.opacity=0.42+Math.sin(t*5)*0.1;});
+  renderer.render(scene,camera);
+}
+(function loop(){requestAnimationFrame(loop);render();})();
+}
+(function loadThree(i){
+  var urls=["https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/0.156.1/three.min.js","https://unpkg.com/three@0.156.1/build/three.min.js"];
+  if(window.THREE){initBrickLab();return;}
+  if(i>=urls.length){document.body.innerHTML='<p style="font:16px system-ui;padding:24px">The 3D engine could not load — reconnect and reopen Brick Code Lab.</p>';return;}
+  var sc=document.createElement("script");sc.src=urls[i];
+  sc.onload=function(){window.THREE?initBrickLab():loadThree(i+1);};
+  sc.onerror=function(){loadThree(i+1);};
+  document.head.appendChild(sc);
+})(0);
 </script>
 </body>
 </html>
