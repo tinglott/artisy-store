@@ -79,7 +79,7 @@
       products: [
         { name: "Willow Tales — Kids' Reading Library", price: '$14.99', note: 'Gentle bedtime stories and a reading library for children, hosted by Elana and the Great Willow.', url: 'https://tlott12.gumroad.com/l/yxaar' },
         { name: "Lumen Academy: Lottie's Grammar World", price: '$14.99', note: 'A friendly grammar-learning app for kids.', url: 'https://tlott12.gumroad.com/l/vjickk' },
-        { name: 'ParentWise Complete Package', price: '$37.00', note: 'A complete package for parents, from a nurse who taught elementary school before nursing.', url: 'https://tlott12.gumroad.com/l/parentwise-complete' },
+        { name: 'ParentWise Complete Package', price: '$97.00 one-time', note: 'A complete package for parents, from a nurse who taught elementary school before nursing.', url: 'https://tlott12.gumroad.com/l/parentwise-complete' },
         { name: 'Ultimate Cooking App', price: '$19.99', note: 'Family recipes and meal help.', url: 'https://tlott12.gumroad.com/l/fyjhmo' },
       ],
       more: [
